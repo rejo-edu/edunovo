@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jaarplanner 2026 2027 • Edunovo</title>
+  <link rel="icon" type="image/png" href="edunovo-logo.png">
+  <link rel="apple-touch-icon" href="edunovo-logo.png">
+  <link rel="stylesheet" href="css/edunovo-theme.css">
+  <link rel="stylesheet" href="css/jaarplanner.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- =========================================================
+       TOP HEADER MET TERUGKNOP NAAR EDUNOVO PORTAAL
+       ========================================================= -->
+  <header class="topbar" id="main-topbar">
+    <div class="topbar-inner">
+      <div class="header-left">
+        <a href="index.html" class="btn-back-portal" title="Terug naar het Edunovo startportaal">
+          <span>← Edunovo Portaal</span>
+        </a>
+        <div class="brand-divider"></div>
+        <div class="title-block">
+          <h1>
+            <span>Jaarplanner 2026 2027</span>
+            <span id="header-school-badge" class="badge-location">Noorderpoort • Edunovo</span>
+          </h1>
+          <div class="title-sub">
+            <span id="header-docent-info">Docent • Lesdagen laden...</span> • <span id="header-active-week" style="color: #A5B4FC; font-weight: 700;">Week laden...</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="stats-pill">
+          <div>
+            <span class="stat-label">Lesuren</span>
+            <span id="stat-hours" class="stat-val">0 uur</span>
+          </div>
+          <div style="width:1px; height:22px; background:#374151;"></div>
+          <div>
+            <span class="stat-label">Ingevuld</span>
+            <span id="stat-progress" class="stat-val yellow">0 / 0</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn-current-week" onclick="jumpToCurrentWeek(true)">
+          <span>Huidige week</span>
+        </button>
+
+        <button type="button" class="btn-header-dark" onclick="openSetupModal()" title="Stel je eigen lesdagen, vakken, klassen en weekrooster in">
+          <span>Rooster &amp; Instellingen</span>
+        </button>
+
+        <button type="button" class="btn-header-dark" onclick="openModal()">
+          <span>+ Extra</span>
+        </button>
+
+        <button type="button" class="btn-header-dark" onclick="exportExcel()" title="Exporteer de planning naar een Excel bestand">
+          <span>Exporteer Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       MEESCROLLENDE & INKLAPBARE FILTERBALK
+       ========================================================= -->
+  <div class="filter-bar" id="filter-bar">
+    <div class="filter-inner">
+      <div class="filter-row-top">
+        <div class="view-switch">
+          <button type="button" id="btn-view-year" class="view-btn active" onclick="setView('year')">Jaaroverzicht (48 weken)</button>
+          <button type="button" id="btn-view-focus" class="view-btn" onclick="setView('focus')">Lesweek Focus</button>
+        </div>
+
+        <div class="search-controls">
+          <input type="text" id="search-input" class="input-control" oninput="renderApp()" placeholder="Zoek op onderwerp of notitie...">
+          <select id="period-select" class="input-control" onchange="jumpToPeriod(this.value)">
+            <option value="all">Alle periodes (Wk 36 t/m 35)</option>
+            <option value="P1">Periode 1 (Wk 36 t/m 45)</option>
+            <option value="P2">Periode 2 (Wk 46 t/m 3)</option>
+            <option value="P3">Periode 3 (Wk 4 t/m 13)</option>
+            <option value="P4">Periode 4 (Wk 14 t/m 23)</option>
+            <option value="P5">Periode 5 &amp; Zomer (Wk 24 t/m 35)</option>
+          </select>
+          <button type="button" id="btn-toggle-filters" class="btn-filter-toggle" onclick="toggleFilterChips()">
+            <span id="toggle-filters-text">Filters verbergen</span>
+            <span id="active-filter-count" class="filter-count-badge hidden">0</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="filter-chips-wrapper" class="filter-chips-wrapper">
+        <div class="chip-row">
+          <span class="chip-label">Vak</span>
+          <div id="subject-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
+
+        <div class="chip-row">
+          <span class="chip-label">Klas</span>
+          <div id="class-filters" style="display:flex; gap:0.4rem;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HOOFDCONTENT
+       ========================================================= -->
+  <main class="main-container">
+    <div id="welcome-setup-banner" class="welcome-setup-banner hidden">
+      <div>
+        <h3>Welkom bij je eigen Jaarplanner 2026–2027</h3>
+        <p>Stel eenmalig je vakken, klassen, lesdagen en standaard weekrooster in. Daarna wordt het hele schooljaar automatisch voor je klaargezet.</p>
+      </div>
+      <button type="button" class="btn-save" onclick="openSetupModal()">Standaard weekrooster instellen →</button>
+    </div>
+
+    <div id="focus-bar" class="focus-bar hidden">
+      <div class="focus-nav-group">
+        <button type="button" class="btn-mini" onclick="changeFocusWeek(-1)">← Vorige</button>
+        <div>
+          <strong id="focus-title" style="font-size:1rem;">Week 36</strong>
+          <div id="focus-dates" style="font-size:0.78rem; color:var(--text-muted);">31 aug – 4 sep 2026</div>
+        </div>
+        <button type="button" class="btn-mini" onclick="changeFocusWeek(1)">Volgende →</button>
+      </div>
+      <select id="focus-week-select" class="input-control" onchange="selectFocusWeek(parseInt(this.value, 10))"></select>
+    </div>
+
+    <div id="planner-container"></div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>Jaarplanner 2026 2027</strong> • Onderdeel van Edunovo</span>
+      <span>Wijzigingen worden automatisch in Supabase en je browser opgeslagen</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       LES & AGENDAPUNT BEWERKEN MODAL
+       ========================================================= -->
+  <div id="lesson-modal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Lesblok bewerken</h3>
+        <button type="button" onclick="closeModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <form id="lesson-form" onsubmit="saveLesson(event)" class="modal-body">
+        <input type="hidden" id="edit-id">
+
+        <div class="field">
+          <label>Type item</label>
+          <div class="type-switch">
+            <label class="type-option" id="type-lesson-option">
+              <input type="radio" name="item-type" id="type-lesson" value="lesson" checked onchange="syncModalItemType()">
+              <span>Lesblok</span>
+            </label>
+            <label class="type-option">
+              <input type="radio" name="item-type" id="type-note" value="note" onchange="syncModalItemType()">
+              <span>Agendapunt / Notitie</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field">
+            <label for="form-week">Lesweek</label>
+            <select id="form-week" required></select>
+          </div>
+          <div class="field">
+            <label for="form-day">Dag</label>
+            <select id="form-day" required>
+              <option value="ma">Maandag</option>
+              <option value="di">Dinsdag</option>
+              <option value="wo">Woensdag</option>
+              <option value="do">Donderdag</option>
+              <option value="vr">Vrijdag</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="lesson-fields">
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-subject">Vak</label>
+              <select id="form-subject"></select>
+            </div>
+            <div class="field">
+              <label for="form-time">Tijdslot</label>
+              <input type="text" id="form-time" placeholder="12:40 - 13:30">
+            </div>
+          </div>
+
+          <div class="form-grid-2" style="margin-bottom:0.85rem;">
+            <div class="field">
+              <label for="form-hours">Aantal lesuren</label>
+              <select id="form-hours">
+                <option value="1">1 lesuur</option>
+                <option value="2">2 lesuren</option>
+                <option value="3">3 lesuren</option>
+                <option value="4">4 lesuren</option>
+                <option value="0">0 lesuren</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="form-status">Status</label>
+              <select id="form-status">
+                <option value="open">Nog invullen</option>
+                <option value="prepared">Voorbereid</option>
+                <option value="done">Gegeven</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Klassen</label>
+            <div id="form-classes" class="class-checkboxes"></div>
+          </div>
+        </div>
+
+        <div id="note-fields" class="hidden">
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="form-note-time">Tijd of moment (optioneel)</label>
+              <input type="text" id="form-note-time" placeholder="Bijv. 10:30 of Na de les">
+            </div>
+            <div class="field">
+              <label for="form-author">Toegevoegd door (optioneel)</label>
+              <input type="text" id="form-author" placeholder="Bijv. Collega">
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="form-title" id="label-form-title">Lesonderwerp / Thema</label>
+          <input type="text" id="form-title" placeholder="Bijv. Doelgroep bepalen of Gastles">
+        </div>
+
+        <div class="field">
+          <label for="form-note">Notities of benodigdheden</label>
+          <textarea id="form-note" rows="2" placeholder="Korte toelichting..."></textarea>
+        </div>
+
+        <div class="field" id="url-field">
+          <label for="form-url">Link naar LessonUp, Itslearning of Teams</label>
+          <input type="url" id="form-url" placeholder="https://...">
+        </div>
+
+        <div class="modal-foot" style="margin: 0.5rem -1.25rem -1.25rem;">
+          <button type="button" id="btn-delete" class="btn-delete" onclick="deleteLesson()">Verwijderen</button>
+          <div style="display:flex; gap:0.5rem; margin-left:auto;">
+            <button type="button" class="btn-cancel" onclick="closeModal()">Annuleren</button>
+            <button type="submit" class="btn-save">Opslaan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MIJN ROOSTER & INSTELLINGEN MODAL (WEEKROOSTER INVULHULP)
+       ========================================================= -->
+  <div id="setup-modal" class="modal-backdrop hidden">
+    <div class="modal-box modal-wide">
+      <div class="modal-head">
+        <h3>Mijn Rooster &amp; Instellingen</h3>
+        <button type="button" onclick="closeSetupModal()" style="background:none; border:none; color:#9CA3AF; font-size:1.3rem; cursor:pointer;">&times;</button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. LESDAGEN -->
+        <div class="setup-section">
+          <div class="setup-section-head">
+            <h4>1. Mijn lesdagen</h4>
+            <span class="setup-hint">Kies op welke dagen je lesgeeft</span>
+          </div>
+          <div id="setup-days" class="class-checkboxes"></div>
+        </div>
+
+        <!-- 2. VAKKEN -->
+        <div class="setup-section">
+          <div class="setup-section-head">
+            <h4>2. Mijn vakken</h4>
+            <span class="setup-hint">Worden getoond in filters en het lesformulier</span>
+          </div>
+          <div id="setup-subjects-list" class="setup-chips-wrap"></div>
+          <div class="setup-inline-form">
+            <input type="text" id="new-subject-name" placeholder="Nieuw vak (bijv. Marketing)" style="flex:1; min-width:170px;">
+            <select id="new-subject-color">
+              <option value="#2563EB|#DBEAFE|#1E3A8A">Blauw</option>
+              <option value="#059669|#D1FAE5|#064E3B">Groen</option>
+              <option value="#7C3AED|#EDE9FE|#4C1D95">Paars</option>
+              <option value="#EA580C|#FFEDD5|#7C2D12">Oranje</option>
+              <option value="#D97706|#FEF3C7|#78350F">Geel / Amber</option>
+              <option value="#0891B2|#CFFAFE|#164E63">Teal</option>
+              <option value="#DB2777|#FCE7F3|#831843">Roze</option>
+            </select>
+            <button type="button" class="btn-mini" onclick="addSetupSubject()">+ Vak toevoegen</button>
+          </div>
+        </div>
+
+        <!-- 3. KLASSEN -->
+        <div class="setup-section">
+          <div class="setup-section-head">
+            <h4>3. Mijn klassen</h4>
+            <span class="setup-hint">Bijv. O6OH4, O6RM4 of VSO-1</span>
+          </div>
+          <div id="setup-classes-list" class="setup-chips-wrap"></div>
+          <div class="setup-inline-form">
+            <input type="text" id="new-class-name" placeholder="Nieuwe klas (bijv. O6RM4)" style="flex:1; min-width:170px;">
+            <button type="button" class="btn-mini" onclick="addSetupClass()">+ Klas toevoegen</button>
+          </div>
+        </div>
+
+        <!-- 4. STANDAARD WEEKROOSTER INVULHULP -->
+        <div class="setup-section">
+          <div class="setup-section-head">
+            <h4>4. Standaard weekrooster (invulhulp)</h4>
+            <span class="setup-hint">Voer je vaste weeklessen één keer in en rol ze uit over alle lesweken</span>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="slot-day">Dag</label>
+              <select id="slot-day">
+                <option value="ma">Maandag</option>
+                <option value="di">Dinsdag</option>
+                <option value="wo">Woensdag</option>
+                <option value="do">Donderdag</option>
+                <option value="vr">Vrijdag</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="slot-time">Tijdslot</label>
+              <input type="text" id="slot-time" placeholder="Bijv. 09:20 - 11:20">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="slot-subject">Vak</label>
+              <select id="slot-subject"></select>
+            </div>
+            <div class="field">
+              <label for="slot-hours">Aantal lesuren</label>
+              <select id="slot-hours">
+                <option value="1">1 lesuur</option>
+                <option value="2">2 lesuren</option>
+                <option value="3">3 lesuren</option>
+                <option value="4">4 lesuren</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Klassen voor dit lesblok</label>
+            <div id="slot-classes" class="class-checkboxes"></div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn-mini" onclick="addTimetableSlot()">+ Lesblok aan basisrooster toevoegen</button>
+          </div>
+
+          <div id="setup-timetable-list" class="timetable-list"></div>
+        </div>
+      </div>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-cancel" onclick="closeSetupModal()">Annuleren</button>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn-cancel" onclick="saveSetupOnly()">Alleen instellingen opslaan</button>
+          <button type="button" class="btn-save" onclick="saveSetupAndRollout()">Opslaan &amp; weekrooster uitrollen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Opgeslagen</div>
+
+  <script src="js/jaarplanner.js"></script>
+</body>
+</html>

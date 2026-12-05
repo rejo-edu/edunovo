@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edunovo • Docentenportaal</title>
+  <link rel="icon" type="image/png" href="edunovo-logo.png">
+  <link rel="apple-touch-icon" href="edunovo-logo.png">
+  <link rel="stylesheet" href="css/edunovo-theme.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+  <!-- =========================================================
+       INLOG & REGISTRATIESCHERM
+       ========================================================= -->
+  <div id="lock-screen" class="lock-overlay">
+    <div class="lock-card">
+      <div class="avatar-circle">
+        <svg id="lock-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
+          <rect width="120" height="120" fill="#2BB6A8"/>
+          <rect x="18" y="20" width="84" height="46" rx="6" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="2"/>
+          <circle cx="60" cy="14" r="7" fill="#FFFFFF" fill-opacity="0.8"/>
+          <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
+          <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
+          <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
+          <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
+          <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
+          <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
+          <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <img id="lock-avatar-img" alt="Edunovo Logo" style="display:none;">
+      </div>
+
+      <h1>Edunovo Portaal</h1>
+      <p class="subtitle">Centraal docentenportaal • Log in of maak een account aan</p>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Inloggen</button>
+        <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Account aanmaken</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="auth-form">
+        <div id="signup-name-group" class="auth-field hidden">
+          <label for="auth-name">Voor- en achternaam</label>
+          <input type="text" id="auth-name" placeholder="Bijv. Lotte de Vries">
+        </div>
+
+        <div class="auth-field">
+          <label for="auth-email">E-mailadres</label>
+          <input type="email" id="auth-email" required placeholder="naam@noorderpoort.nl">
+        </div>
+
+        <div class="auth-field">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:0.3rem;">
+            <label for="auth-password" style="margin-bottom:0;">Wachtwoord</label>
+            <button type="button" id="btn-forgot-password" class="auth-forgot-link" onclick="handleForgotPassword()">Wachtwoord vergeten?</button>
+          </div>
+          <input type="password" id="auth-password" required minlength="6" placeholder="Minimaal 6 tekens">
+        </div>
+
+        <button type="submit" id="btn-auth-submit" class="btn-primary">
+          <span>Inloggen</span>
+        </button>
+
+        <div id="auth-message" class="auth-message hidden"></div>
+      </form>
+
+      <form id="recovery-form" onsubmit="handlePasswordUpdate(event)" class="auth-form hidden">
+        <div class="auth-field">
+          <label for="recovery-password">Nieuw wachtwoord</label>
+          <input type="password" id="recovery-password" required minlength="6" placeholder="Minimaal 6 tekens">
+        </div>
+        <button type="submit" id="btn-recovery-submit" class="btn-primary">
+          <span>Nieuw wachtwoord opslaan</span>
+        </button>
+        <div id="recovery-message" class="auth-message hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOP HEADER
+       ========================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="header-avatar">
+          <svg id="header-avatar-svg" viewBox="0 0 120 120" aria-hidden="true">
+            <rect width="120" height="120" fill="#2BB6A8"/>
+            <path d="M16 120 C16 88, 38 78, 60 78 C82 78, 104 88, 104 120 Z" fill="#8CC63F"/>
+            <path d="M43 78 L60 105 L77 78 Z" fill="#1B2A4A"/>
+            <circle cx="60" cy="52" r="21" fill="#F5C6A5"/>
+            <path d="M39 48 C39 30, 81 30, 81 48 C78 37, 67 34, 60 34 C53 34, 42 37, 39 48 Z" fill="#2A1E17"/>
+            <circle cx="52" cy="50" r="2.2" fill="#1B2A4A"/>
+            <circle cx="68" cy="50" r="2.2" fill="#1B2A4A"/>
+            <path d="M52 59 Q60 66 68 59" fill="none" stroke="#1B2A4A" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+          <img id="header-avatar-img" alt="Edunovo" style="display:none;">
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>Edunovo</span>
+            <span id="header-day-pill" class="status-pill">
+              <span class="dot-green"></span>
+              <span>Laden...</span>
+            </span>
+          </div>
+          <div class="brand-sub" id="header-user-sub">Docentenportaal • Laden...</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="team-switcher" class="btn-header hidden" onchange="switchActiveTeam(this.value)" title="Actief team wisselen" style="background:rgba(255,255,255,0.12); color:#FFFFFF;"></select>
+        <button type="button" class="btn-header" onclick="nextQuote(true)" title="Nieuwe onderwijsspreuk tonen">
+          <span>Spreuk wisselen</span>
+        </button>
+        <button type="button" class="btn-header" onclick="openSettings()">
+          <span>Instellingen</span>
+        </button>
+        <button type="button" class="btn-header" onclick="logoutPortal()">
+          <span>Uitloggen</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       HOOFDCONTENT
+       ========================================================= -->
+  <main class="container">
+    <div class="dashboard-grid">
+
+      <!-- LINKERKOLOM: PROJECTEN, SNELLE TOOLS & TAKENLIJST -->
+      <div>
+        <div class="section-header">
+          <div>
+            <h2 id="welcome-heading">Mijn Onderwijsomgevingen</h2>
+            <p id="welcome-team-sub">Kies een platform om direct verder te werken</p>
+          </div>
+          <div id="portal-class-chips" class="class-chips"></div>
+        </div>
+
+        <!-- HOOFDPROJECTEN (WORDEN OP BASIS VAN ROL GETOOND) -->
+        <div id="projects-grid" class="projects-grid"></div>
+
+        <!-- SNELLE DAGELIJKSE TOOLS -->
+        <div class="panel-box">
+          <div class="section-header" style="margin-bottom: 0.25rem;">
+            <div>
+              <h2>Snelle dagelijkse tools</h2>
+              <p>Direct naar je vaste les en werkomgevingen</p>
+            </div>
+          </div>
+          <div id="tools-container" class="tools-grid"></div>
+        </div>
+
+        <!-- SNELLE TAKENLIJST -->
+        <div class="panel-box todo-panel">
+          <div class="section-header" style="margin-bottom: 0.25rem;">
+            <div>
+              <h2>Snelle takenlijst</h2>
+              <p>Korte actiepunten voor vandaag of deze lesweek</p>
+            </div>
+            <span id="todo-counter" class="todo-badge">0 open</span>
+          </div>
+
+          <form class="todo-form" onsubmit="addTodo(event)">
+            <input type="text" id="todo-input" class="todo-input" placeholder="Nieuwe taak typen (bijv. Opdracht klaarzetten)..." autocomplete="off">
+            <button type="submit" class="todo-add-btn">+ Toevoegen</button>
+          </form>
+
+          <ul id="todo-list" class="todo-list"></ul>
+
+          <div id="todo-footer" class="todo-footer-actions" style="display:none;">
+            <button type="button" class="cal-btn" onclick="clearCompletedTodos()">Afgevinkte taken wissen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECHTERKOLOM: KLOK, KALENDER & ROTERENDE SPREUK -->
+      <aside class="sidebar-stack">
+
+        <!-- 1. LIVE KLOK -->
+        <div class="panel-box">
+          <div class="widget-title-row">
+            <span class="widget-label">Actuele Tijd</span>
+            <span id="clock-week" class="week-badge">Week --</span>
+          </div>
+
+          <div class="clock-layout">
+            <svg class="analog-clock" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="#F8FAFC" stroke="#1B2A4A" stroke-width="3.5"/>
+              <circle cx="50" cy="50" r="40" fill="none" stroke="#8CC63F" stroke-width="1.5" stroke-dasharray="2 4"/>
+              <line x1="50" y1="9" x2="50" y2="15" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="91" y1="50" x2="85" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="50" y1="91" x2="50" y2="85" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line x1="9" y1="50" x2="15" y2="50" stroke="#1B2A4A" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="hand-hour" x1="50" y1="50" x2="50" y2="27" stroke="#1B2A4A" stroke-width="3.5" stroke-linecap="round"/>
+              <line id="hand-min" x1="50" y1="50" x2="50" y2="18" stroke="#2BB6A8" stroke-width="2.5" stroke-linecap="round"/>
+              <line id="hand-sec" x1="50" y1="56" x2="50" y2="15" stroke="#8CC63F" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="50" cy="50" r="3.5" fill="#1B2A4A"/>
+              <circle cx="50" cy="50" r="1.5" fill="#8CC63F"/>
+            </svg>
+
+            <div>
+              <div id="digital-clock" class="digital-time">00:00:00</div>
+              <div id="digital-date" class="digital-date">Laden...</div>
+              <div id="clock-status" class="teaching-indicator">
+                <span class="dot-green"></span>
+                <span>Werkdag</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. COMPACTE MAANDKALENDER -->
+        <div class="panel-box">
+          <div class="widget-title-row">
+            <span id="cal-title" class="widget-label" style="color: var(--edunovo-navy); font-size: 0.85rem;">Maand Jaar</span>
+            <div class="cal-nav">
+              <button type="button" class="cal-btn" onclick="moveMonth(-1)" title="Vorige maand">&lt;</button>
+              <button type="button" class="cal-btn" onclick="resetMonth()">Vandaag</button>
+              <button type="button" class="cal-btn" onclick="moveMonth(1)" title="Volgende maand">&gt;</button>
+            </div>
+          </div>
+
+          <div class="cal-weekdays">
+            <div class="cal-wk-col">Wk</div>
+            <div>Ma</div>
+            <div>Di</div>
+            <div>Wo</div>
+            <div>Do</div>
+            <div>Vr</div>
+            <div>Za</div>
+            <div>Zo</div>
+          </div>
+
+          <div id="cal-body" class="cal-rows"></div>
+
+          <div class="cal-legend">
+            <div class="legend-item">
+              <span style="width:10px;height:10px;border-radius:3px;background:var(--edunovo-green);display:inline-block;"></span>
+              <span>Vandaag</span>
+            </div>
+            <div class="legend-item">
+              <span style="width:10px;height:10px;border-radius:3px;background:var(--edunovo-teal-soft);border:1px solid var(--edunovo-teal);display:inline-block;"></span>
+              <span id="cal-teaching-legend">Mijn lesdag</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. ROTERENDE EDUCATIEVE SPREUK -->
+        <div class="panel-box quote-box">
+          <div class="widget-title-row" style="margin-bottom: 0.5rem;">
+            <span class="widget-label" style="color: var(--edunovo-teal-dark);">Onderwijs &amp; Praktijk</span>
+          </div>
+          <div id="quote-text" class="quote-text">
+            Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.
+          </div>
+          <div id="quote-author" class="quote-author">
+            — Praktijkwijsheid MBO
+          </div>
+          <div class="quote-controls">
+            <button type="button" class="cal-btn" onclick="openSettings()">+ Eigen spreuk</button>
+            <button type="button" class="cal-btn" onclick="nextQuote(true)">Volgende →</button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>Edunovo</strong> • Centraal Docentenportaal</span>
+      <span>GitHub Pages &amp; Supabase</span>
+    </div>
+  </footer>
+
+  <!-- =========================================================
+       INSTELLINGEN MODAL
+       ========================================================= -->
+  <div id="settings-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Portaal &amp; Koppelingen Instellen</h3>
+        <button type="button" class="modal-close" onclick="closeSettings()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-group">
+          <label for="inp-planning">Link Jaarplanning</label>
+          <input type="text" id="inp-planning">
+        </div>
+        <div class="field-group">
+          <label for="inp-skilltrack">Link SkillTrack</label>
+          <input type="text" id="inp-skilltrack">
+        </div>
+        <div class="field-group admin-only hidden">
+          <label for="inp-keuzedelen">Link Keuzedelen Platform (Super Admin)</label>
+          <input type="text" id="inp-keuzedelen">
+        </div>
+
+        <div class="field-group">
+          <label>Snelle dagelijkse tools</label>
+          <div id="settings-tools-container"></div>
+          <div class="tool-edit-row" style="margin-top:0.5rem;">
+            <input type="text" id="new-tool-title" placeholder="Naam tool" style="width:35%;">
+            <input type="text" id="new-tool-link" placeholder="https://..." style="flex:1;">
+            <button type="button" class="cal-btn" onclick="addToolFromSettings()">+ Voeg toe</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label>Eigen onderwijsspreuk toevoegen</label>
+          <div class="tool-edit-row">
+            <input type="text" id="new-quote-inp" placeholder="Typ een korte praktijksituatie of spreuk..." style="flex:1;">
+            <button type="button" class="cal-btn" onclick="addQuoteFromSettings()">+ Toevoegen</button>
+          </div>
+        </div>
+
+        <div class="field-group admin-only hidden" id="admin-team-section" style="border-top:1px solid var(--border-color); padding-top:0.85rem;">
+          <label>Teams &amp; Docenttoegang (Super Admin)</label>
+          <div id="admin-teams-list" style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.5rem;"></div>
+          <div class="tool-edit-row">
+            <input type="text" id="new-team-name" placeholder="Nieuw team (bijv. Retail)" style="flex:1;">
+            <input type="text" id="new-team-school" placeholder="Schoolnaam (bijv. Noorderpoort)" style="width:38%;">
+            <button type="button" class="cal-btn" onclick="createTeamFromSettings()">+ Team aanmaken</button>
+          </div>
+          <div id="admin-users-list" style="margin-top:0.6rem; display:flex; flex-direction:column; gap:0.4rem;"></div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn-secondary" onclick="closeSettings()">Annuleren</button>
+        <button type="button" class="btn-save" onclick="saveSettings()">Opslaan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Opgeslagen</div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1225 @@
+/* =========================================================
+   1. HUISSTIJL & VARIABELEN (NOORDERPOORT & EDUNOVO)
+   ========================================================= */
+:root {
+  --np-yellow: var(--color-primary-accent);
+  --np-yellow-hover: #3243D1;
+  --np-yellow-soft: var(--color-accent-soft);
+  --np-black: var(--color-primary-dark);
+  --np-dark: #0A2156;
+  --edunovo-green: var(--color-primary-accent);
+  --edunovo-teal: var(--color-primary-accent);
+  --bg-page: var(--color-bg-page);
+  --bg-card: var(--color-bg-card);
+  --text-main: var(--color-text-main);
+  --text-muted: var(--color-text-muted);
+  --border-color: var(--color-border);
+  --radius-lg: 16px;
+  --radius-md: 10px;
+  --shadow-sm: 0 2px 6px rgba(4, 21, 59, 0.05);
+  --shadow-md: 0 10px 25px rgba(4, 21, 59, 0.12);
+  --topbar-height: 74px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-page);
+  color: var(--text-main);
+  line-height: 1.45;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-heading);
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* =========================================================
+   2. TOP HEADER MET TERUGKNOP & HUIDIGE WEEK
+   ========================================================= */
+.topbar {
+  background: var(--np-black);
+  color: #FFFFFF;
+  border-bottom: 4px solid var(--np-yellow);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+}
+
+.topbar-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.header-left {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.btn-back-portal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--np-yellow);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.52rem 0.9rem;
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px rgba(66, 84, 232, 0.28);
+  transition: transform 0.12s ease, background 0.15s ease;
+}
+
+.btn-back-portal:hover {
+  background: var(--np-yellow-hover);
+  color: #FFFFFF;
+  transform: translateY(-1px);
+}
+
+.brand-divider {
+  width: 1px;
+  height: 28px;
+  background: #374151;
+}
+
+.title-block h1 {
+  font-size: 1.08rem;
+  font-weight: 800;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.badge-location {
+  background: rgba(66, 84, 232, 0.24);
+  color: #EEF1FD;
+  border: 1px solid rgba(238, 241, 253, 0.35);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+
+.title-sub {
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  margin-top: 0.1rem;
+}
+
+.header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.stats-pill {
+  background: var(--np-dark);
+  border: 1px solid #374151;
+  border-radius: var(--radius-md);
+  padding: 0.38rem 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.76rem;
+}
+
+.stat-label {
+  color: #9CA3AF;
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  display: block;
+}
+
+.stat-val {
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.stat-val.yellow {
+  color: #A5B4FC;
+}
+
+.btn-current-week {
+  background: #6B7280;
+  color: #FFFFFF;
+  border: 1px solid #9CA3AF;
+  border-radius: var(--radius-md);
+  padding: 0.55rem 0.9rem;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-current-week:hover {
+  background: #4B5563;
+  border-color: #D1D5DB;
+}
+
+.btn-header-dark {
+  background: var(--np-dark);
+  color: #FFFFFF;
+  border: 1px solid #374151;
+  border-radius: var(--radius-md);
+  padding: 0.52rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-header-dark:hover {
+  background: #374151;
+}
+
+/* =========================================================
+   3. MEESCROLLENDE & INKLAPBARE FILTERBALK
+   ========================================================= */
+.filter-bar {
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px rgba(17, 24, 39, 0.06);
+  position: sticky;
+  top: var(--topbar-height);
+  z-index: 35;
+}
+
+.filter-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0.65rem 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.filter-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.view-switch {
+  display: inline-flex;
+  background: #F3F4F6;
+  padding: 0.22rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+}
+
+.view-btn {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.42rem 0.85rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.view-btn.active {
+  background: var(--np-black);
+  color: #FFFFFF;
+}
+
+.search-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.input-control {
+  background: #F9FAFB;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-main);
+  outline: none;
+}
+
+.input-control:focus {
+  border-color: var(--np-black);
+  background: #FFFFFF;
+}
+
+.btn-filter-toggle {
+  background: #F3F4F6;
+  border: 1px solid #D1D5DB;
+  color: var(--np-black);
+  border-radius: 8px;
+  padding: 0.42rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-filter-toggle:hover {
+  background: #E5E7EB;
+  border-color: #9CA3AF;
+}
+
+.filter-count-badge {
+  background: var(--np-black);
+  color: #FFFFFF;
+  font-size: 0.68rem;
+  font-weight: 900;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+}
+
+.filter-count-badge.hidden {
+  display: none;
+}
+
+.filter-chips-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding-top: 0.15rem;
+}
+
+.filter-chips-wrapper.collapsed {
+  display: none;
+}
+
+.chip-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  overflow-x: auto;
+  padding-bottom: 0.15rem;
+}
+
+.chip-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  width: 44px;
+  flex-shrink: 0;
+}
+
+.filter-chip {
+  border: 1px solid #D1D5DB;
+  background: #F9FAFB;
+  color: #374151;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.12s ease;
+}
+
+.filter-chip:hover {
+  background: #E5E7EB;
+}
+
+.filter-chip.active-class {
+  background: var(--np-black);
+  color: #FFFFFF;
+  border-color: var(--np-black);
+}
+
+/* =========================================================
+   4. HOOFDCONTAINER & PERIODES
+   ========================================================= */
+.main-container {
+  max-width: 1440px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  flex: 1;
+}
+
+.period-section {
+  margin-bottom: 2.25rem;
+}
+
+.period-header {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.9rem;
+  border-bottom: 2.5px solid var(--np-black);
+}
+
+.period-tag {
+  background: var(--np-black);
+  color: #FFFFFF;
+  font-weight: 900;
+  font-size: 0.78rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 6px;
+}
+
+.period-header h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.weeks-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+/* =========================================================
+   5. WEEKKAARTEN & HUIDIGE WEEK HIGHLIGHT
+   ========================================================= */
+.week-card {
+  background: var(--bg-card);
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  scroll-margin-top: 220px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.week-card.is-current-week {
+  border: 2.5px solid var(--np-yellow);
+  box-shadow: 0 8px 24px rgba(255, 209, 0, 0.28);
+}
+
+.week-card.is-current-week .week-card-head {
+  background: var(--np-yellow-soft);
+  border-bottom-color: #FDE68A;
+}
+
+.week-card-head {
+  background: #F9FAFB;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.week-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.wk-num {
+  background: var(--np-black);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+}
+
+.leswk-num {
+  background: var(--np-yellow);
+  color: #FFFFFF;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+}
+
+.current-week-pill {
+  background: #E5E7EB;
+  color: #1F2937;
+  border: 1px solid #9CA3AF;
+  font-size: 0.72rem;
+  font-weight: 900;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.wk-date-range {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #374151;
+}
+
+.special-pill {
+  background: #FEF3C7;
+  color: #92400E;
+  border: 1px solid #FCD34D;
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 0.18rem 0.6rem;
+  border-radius: 999px;
+}
+
+.week-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.btn-mini {
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  color: var(--text-main);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.28rem 0.6rem;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.btn-mini:hover {
+  border-color: var(--np-black);
+  background: #F3F4F6;
+}
+
+.vacation-card {
+  background: repeating-linear-gradient(
+    -45deg,
+    #FFFBEB,
+    #FFFBEB 10px,
+    #FEF3C7 10px,
+    #FEF3C7 20px
+  );
+  border: 1.5px solid #FCD34D;
+  border-radius: var(--radius-md);
+  padding: 0.75rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  scroll-margin-top: 220px;
+}
+
+.vacation-card.is-current-week {
+  border: 2.5px solid var(--np-black);
+}
+
+/* =========================================================
+   6. WERKDAGEN GRID (DYNAMISCH AANTAL ZICHTBARE DAGEN)
+   ========================================================= */
+.days-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 820px) {
+  .days-grid.cols-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .days-grid.cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .days-grid.cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .days-grid.cols-5 {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .day-col + .day-col {
+    border-left: 1px solid var(--border-color);
+  }
+}
+
+.day-col {
+  padding: 0.75rem;
+  min-height: 115px;
+  border-top: 1px solid var(--border-color);
+}
+
+@media (min-width: 820px) {
+  .day-col {
+    border-top: none;
+  }
+}
+
+.day-col.workday-col {
+  background: #FAFAFA;
+}
+
+.day-col.holiday-col {
+  background: #FEF2F2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.day-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.day-date {
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-left: 0.25rem;
+}
+
+.workday-tag {
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #6B7280;
+  background: #F3F4F6;
+  padding: 0.08rem 0.38rem;
+  border-radius: 5px;
+  margin-left: 0.35rem;
+}
+
+.holiday-notice {
+  background: #FFFFFF;
+  border: 1px solid #FECACA;
+  color: #991B1B;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  margin: auto 0;
+}
+
+.lessons-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.lesson-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-left-width: 4px;
+  border-radius: 10px;
+  padding: 0.6rem 0.7rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
+}
+
+.lesson-card:hover {
+  border-color: var(--np-black);
+  transform: translateY(-1px);
+}
+
+.lesson-card.status-prepared {
+  background: #FFFBEB;
+  border-color: #FCD34D;
+}
+
+.lesson-card.status-prepared .cls-badge {
+  background: #FEF3C7;
+  border-color: #FDE68A;
+}
+
+.lesson-card.status-done {
+  background: #ECFDF5;
+  border-color: #A7F3D0;
+}
+
+.lesson-card.status-done .cls-badge {
+  background: #D1FAE5;
+  border-color: #A7F3D0;
+}
+
+/* Agendapunt / Notitie kaart met afvinkvakje */
+.note-card {
+  background: #F0FDFA;
+  border: 1px solid #99F6E4;
+  border-left: 4px solid var(--edunovo-teal);
+  border-radius: 10px;
+  padding: 0.55rem 0.65rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.note-card:hover {
+  border-color: var(--edunovo-teal);
+}
+
+.note-card.is-checked {
+  background: #F9FAFB;
+  border-color: #E5E7EB;
+  border-left-color: #9CA3AF;
+  opacity: 0.75;
+}
+
+.note-card-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+
+.note-check {
+  width: 16px;
+  height: 16px;
+  margin-top: 0.15rem;
+  accent-color: #059669;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.note-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.note-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: #0F766E;
+  margin-bottom: 0.2rem;
+}
+
+.note-tag {
+  background: #CCFBF1;
+  color: #115E59;
+  font-size: 0.63rem;
+  font-weight: 800;
+  padding: 0.08rem 0.4rem;
+  border-radius: 999px;
+}
+
+.note-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--np-black);
+  word-break: break-word;
+}
+
+.note-card.is-checked .note-title {
+  text-decoration: line-through;
+  color: var(--text-muted);
+}
+
+.note-text {
+  font-size: 0.73rem;
+  color: #4B5563;
+  margin-top: 0.2rem;
+  word-break: break-word;
+}
+
+.lesson-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  font-weight: 700;
+  margin-bottom: 0.3rem;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 0.3rem;
+}
+
+.icon-btn {
+  background: #F3F4F6;
+  border: none;
+  border-radius: 5px;
+  padding: 0.18rem 0.4rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #374151;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--np-yellow);
+  color: #FFFFFF;
+}
+
+.badges-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-bottom: 0.35rem;
+}
+
+.subj-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.14rem 0.42rem;
+  border-radius: 5px;
+}
+
+.cls-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  background: #F3F4F6;
+  color: #1F2937;
+  border: 1px solid #E5E7EB;
+  padding: 0.12rem 0.38rem;
+  border-radius: 5px;
+}
+
+.lesson-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--np-black);
+}
+
+.lesson-placeholder {
+  font-size: 0.75rem;
+  color: #9CA3AF;
+  font-style: italic;
+}
+
+.lesson-card:hover .lesson-placeholder {
+  color: var(--np-black);
+}
+
+.lesson-note {
+  font-size: 0.74rem;
+  color: #4B5563;
+  margin-top: 0.25rem;
+}
+
+.lesson-link {
+  display: inline-block;
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #1D4ED8;
+  background: #EFF6FF;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.lesson-link:hover {
+  background: #DBEAFE;
+}
+
+.empty-week-msg {
+  padding: 1rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.focus-bar {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 0.9rem 1.15rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.focus-bar.hidden {
+  display: none;
+}
+
+.focus-nav-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* =========================================================
+   7. MODAL & TOAST
+   ========================================================= */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 24, 39, 0.65);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-backdrop.hidden {
+  display: none !important;
+}
+
+.modal-box {
+  background: #FFFFFF;
+  width: 100%;
+  max-width: 500px;
+  max-height: 90vh;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-md);
+}
+
+.modal-head {
+  background: var(--np-black);
+  color: #FFFFFF;
+  padding: 0.95rem 1.25rem;
+  border-bottom: 3px solid var(--np-yellow);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-head h3 {
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.modal-body {
+  padding: 1.25rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.type-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.type-option input {
+  display: none;
+}
+
+.type-option span {
+  display: block;
+  text-align: center;
+  padding: 0.48rem 0.75rem;
+  border-radius: 9px;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 1.5px solid #D1D5DB;
+  background: #F9FAFB;
+  color: #374151;
+  cursor: pointer;
+}
+
+.type-option input:checked + span {
+  background: var(--np-black);
+  color: #FFFFFF;
+  border-color: var(--np-black);
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.25rem;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  border: 1.5px solid #D1D5DB;
+  border-radius: 9px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+.class-checkboxes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.cls-check-label input {
+  display: none;
+}
+
+.cls-check-label span {
+  display: inline-block;
+  padding: 0.32rem 0.65rem;
+  border-radius: 7px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border: 1px solid #D1D5DB;
+  background: #F9FAFB;
+  cursor: pointer;
+}
+
+.cls-check-label input:checked + span {
+  background: var(--np-black);
+  color: #FFFFFF;
+  border-color: var(--np-black);
+}
+
+.modal-foot {
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border-color);
+  background: #F9FAFB;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.btn-save {
+  background: var(--np-yellow);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 9px;
+  padding: 0.55rem 1.15rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  color: #374151;
+  border-radius: 9px;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-delete {
+  background: #FEE2E2;
+  border: none;
+  color: #B91C1C;
+  border-radius: 9px;
+  padding: 0.55rem 0.85rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: var(--np-black);
+  color: #FFFFFF;
+  border-left: 4px solid var(--np-yellow);
+  padding: 0.75rem 1.1rem;
+  border-radius: 10px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-md);
+  z-index: 100;
+  opacity: 0;
+  transform: translateY(15px);
+  pointer-events: none;
+  transition: all 0.25s ease;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+footer {
+  background: #FFFFFF;
+  border-top: 1px solid var(--border-color);
+  padding: 0.9rem 1.25rem;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* =========================================================
+   8. INSTELLINGEN & STANDAARD WEEKROOSTER INVULHULP
+   ========================================================= */
+.modal-box.modal-wide {
+  max-width: 720px;
+}
+
+.setup-section {
+  background: #F9FAFB;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.setup-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.setup-section-head h4 {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: var(--np-black);
+}
+
+.setup-hint {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.setup-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.setup-inline-form input[type="text"],
+.setup-inline-form select {
+  border: 1.5px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.8rem;
+  background: #FFFFFF;
+}
+
+.setup-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.setup-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #FFFFFF;
+  border: 1px solid #D1D5DB;
+  border-radius: 8px;
+  padding: 0.28rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.setup-chip-remove {
+  background: none;
+  border: none;
+  color: #9CA3AF;
+  font-weight: 900;
+  cursor: pointer;
+  font-size: 0.82rem;
+  line-height: 1;
+}
+
+.setup-chip-remove:hover {
+  color: #DC2626;
+}
+
+.timetable-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.timetable-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 9px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.78rem;
+}
+
+.timetable-row-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.welcome-setup-banner {
+  background: var(--np-yellow-soft);
+  border: 2px solid var(--np-yellow);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.welcome-setup-banner h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--np-black);
+  margin-bottom: 0.15rem;
+}
+
+.welcome-setup-banner p {
+  font-size: 0.8rem;
+  color: #4B5563;
+}
