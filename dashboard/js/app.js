@@ -229,6 +229,8 @@ function renderProjectsGrid() {
   if (!grid) return;
 
   var isAdmin = currentProfile && currentProfile.role === 'super_admin';
+  var activeTeam = getActiveTeamObj();
+  var isTeamAdmin = Boolean(activeTeam && activeTeam.rol === 'team_admin');
 
   var html = '' +
     '<a id="card-link-planning" href="' + esc(config.planningUrl) + '" class="project-card card-green">' +
@@ -272,6 +274,31 @@ function renderProjectsGrid() {
         '<span class="card-arrow">↗</span>' +
       '</div>' +
     '</a>';
+
+  if (isAdmin || isTeamAdmin) {
+    html += '' +
+      '<a id="card-link-teambeheer" href="teambeheer.html" class="project-card card-teal">' +
+        '<div>' +
+          '<div class="card-top">' +
+            '<div class="card-icon">' +
+              '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>' +
+                '<circle cx="9" cy="7" r="4"/>' +
+                '<path d="M23 21v-2a4 4 0 0 0-3-3.87"/>' +
+                '<path d="M16 3.13a4 4 0 0 1 0 7.75"/>' +
+              '</svg>' +
+            '</div>' +
+            '<span class="card-tag">' + (isAdmin ? 'Super Admin' : 'Team Admin') + '</span>' +
+          '</div>' +
+          '<h3>Teambeheer</h3>' +
+          '<p>Beheer vakken, opleidingen, leerroutes en SLB/vakdocenten van je team.</p>' +
+        '</div>' +
+        '<div class="card-footer">' +
+          '<span>Open teambeheer</span>' +
+          '<span class="card-arrow">→</span>' +
+        '</div>' +
+      '</a>';
+  }
 
   if (isAdmin) {
     html += '' +
@@ -347,6 +374,8 @@ async function switchActiveTeam(teamId) {
 
 function applyUserRoleUI() {
   var isAdmin = currentProfile && currentProfile.role === 'super_admin';
+  var activeTeam = getActiveTeamObj();
+  var isTeamAdmin = Boolean(activeTeam && activeTeam.rol === 'team_admin');
   document.querySelectorAll('.admin-only').forEach(function(el) {
     if (isAdmin) el.classList.remove('hidden');
     else el.classList.add('hidden');
@@ -895,8 +924,10 @@ async function loadPendingApprovals() {
         '<div style="font-weight:700; font-size:0.9rem; color:var(--text-main);">' + esc(p.full_name || 'Nieuwe collega') + '</div>' +
         '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(p.email || '') + '</div>' +
       '</div>' +
-      '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">' +
+      '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.55rem;">' +
         '<select id="pending-team-' + esc(p.id) + '" style="font-size:0.8rem; padding:0.35rem 0.55rem; border-radius:8px; border:1px solid var(--border-color); background:#FFFFFF;">' + teamOpts + '</select>' +
+        '<label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.78rem; cursor:pointer;"><input type="checkbox" id="pending-slb-' + esc(p.id) + '" checked> SLB\'er</label>' +
+        '<label style="display:inline-flex; align-items:center; gap:0.25rem; font-size:0.78rem; cursor:pointer;"><input type="checkbox" id="pending-tadmin-' + esc(p.id) + '"> Team Admin</label>' +
         '<button type="button" class="btn-save" style="padding:0.38rem 0.85rem; font-size:0.8rem;" onclick="approvePendingUser(\'' + esc(p.id) + '\')">Goedkeuren</button>' +
       '</div>' +
     '</div>';
@@ -909,10 +940,19 @@ async function approvePendingUser(userId) {
   if (!sbClient || !userId) return;
   var sel = document.getElementById('pending-team-' + userId);
   var teamId = sel ? sel.value : '';
+  var isSlbEl = document.getElementById('pending-slb-' + userId);
+  var isTAdminEl = document.getElementById('pending-tadmin-' + userId);
+  var isSlb = isSlbEl ? isSlbEl.checked : false;
+  var teamRol = (isTAdminEl && isTAdminEl.checked) ? 'team_admin' : 'docent';
 
   await sbClient.from('team_leden').delete().eq('user_id', userId);
   if (teamId) {
-    await sbClient.from('team_leden').insert({ team_id: teamId, user_id: userId, rol: 'docent' });
+    await sbClient.from('team_leden').insert({
+      team_id: teamId,
+      user_id: userId,
+      rol: teamRol,
+      is_slb: isSlb
+    });
   }
 
   var res = await sbClient

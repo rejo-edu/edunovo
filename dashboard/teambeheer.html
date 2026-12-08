@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edunovo • Teambeheer</title>
+  <link rel="icon" type="image/jpeg" href="edunovo-icon.jpg">
+  <link rel="apple-touch-icon" href="edunovo-icon.jpg">
+  <link rel="stylesheet" href="css/edunovo-theme.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .tb-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .tb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-subtle); }
+    .tb-form-row { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.75rem; }
+    .tb-input, .tb-select, .tb-textarea {
+      padding: 0.55rem 0.75rem;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-control);
+      font-family: var(--font-body);
+      font-size: 0.86rem;
+      background: var(--color-bg-card);
+      color: var(--color-text-main);
+    }
+    .tb-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.35rem 0.65rem;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+      background: var(--color-bg-card);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tb-chip-del {
+      background: none;
+      border: none;
+      color: var(--color-status-danger);
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+    .tb-vak-checks { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.45rem; }
+    .tb-vak-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.55rem;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--color-bg-card);
+      cursor: pointer;
+    }
+    .tb-pijler-card {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: var(--color-bg-card);
+      margin-top: 0.85rem;
+    }
+    .tb-pijler-head {
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .tb-item-list { padding: 0.75rem 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <div class="header-avatar">
+          <img src="edunovo-icon.jpg" alt="Edunovo">
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>Teambeheer</span>
+            <span id="tb-role-pill" class="status-pill">Laden...</span>
+          </div>
+          <div class="brand-sub" id="tb-user-sub">Beheer vakken, opleidingen en leerroutes</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="tb-team-select" class="btn-header" onchange="selectTeam(this.value)" style="background:rgba(255,255,255,0.14); color:#FFFFFF;"></select>
+        <a href="./" class="btn-header" style="text-decoration:none;">← Terug naar Portaal</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="tb-access-error" class="panel-box hidden" style="max-width:520px; margin:2rem auto; text-align:center;">
+      <h2>Geen toegang</h2>
+      <p style="color:var(--color-text-muted); margin:0.65rem 0 1rem;">Deze pagina is alleen toegankelijk voor teambeheerders (`team_admin`) en de Super Admin.</p>
+      <a href="./" class="btn-primary" style="display:inline-block; text-decoration:none; width:auto; padding:0.65rem 1.2rem;">Terug naar Edunovo Portaal</a>
+    </div>
+
+    <div id="tb-content" class="tb-grid hidden">
+
+      <!-- 1. TEAMGENOTEN & ROLLEN -->
+      <section class="panel-box">
+        <div class="section-header" style="margin-bottom:0.5rem;">
+          <div>
+            <h2>1. Collega's, SLB'ers &amp; Vakdocenten</h2>
+            <p>Stel per collega in of hij/zij SLB'er is (ziet hele SLB-klas) en/of welke vakken hij/zij monitort.</p>
+          </div>
+        </div>
+        <div id="tb-members-list" style="display:flex; flex-direction:column; gap:0.6rem; margin-top:0.75rem;"></div>
+      </section>
+
+      <!-- 2. VAKKEN & OPLEIDINGEN -->
+      <section class="panel-box">
+        <div class="section-header" style="margin-bottom:0.5rem;">
+          <div>
+            <h2>2. Vakken &amp; Opleidingen van dit team</h2>
+            <p>Voeg eerst de vakken van je team toe en daarna de opleidingen.</p>
+          </div>
+        </div>
+
+        <h3 style="font-size:0.92rem; margin-top:0.5rem;">Vakken</h3>
+        <div id="tb-vakken-list" style="display:flex; flex-wrap:wrap; gap:0.45rem; margin-top:0.45rem;"></div>
+        <form onsubmit="addVak(event)" class="tb-form-row">
+          <input type="text" id="new-vak-naam" class="tb-input" required placeholder="Nieuw vak (bijv. Nederlands, Zorgtechnologie, Retailpraktijk)" style="flex:1; min-width:220px;">
+          <button type="submit" class="btn-save">+ Vak toevoegen</button>
+        </form>
+
+        <h3 style="font-size:0.92rem; margin-top:1.25rem;">Opleidingen</h3>
+        <div id="tb-opleidingen-list" style="display:flex; flex-direction:column; gap:0.45rem; margin-top:0.45rem;"></div>
+        <form onsubmit="addOpleiding(event)" class="tb-form-row">
+          <input type="text" id="new-opl-id" class="tb-input" required placeholder="Korte code (bijv. zorg-niv4)" style="width:170px;">
+          <input type="text" id="new-opl-naam" class="tb-input" required placeholder="Naam opleiding" style="flex:1; min-width:200px;">
+          <input type="text" id="new-opl-crebo" class="tb-input" placeholder="CREBO (optioneel)" style="width:130px;">
+          <button type="submit" class="btn-save">+ Opleiding toevoegen</button>
+        </form>
+      </section>
+
+      <!-- 3. LEERROUTES (KERNTAKEN & OPDRACHTEN) -->
+      <section class="panel-box">
+        <div class="section-header" style="margin-bottom:0.5rem;">
+          <div>
+            <h2>3. Leerroutes (Kerntaken &amp; Opdrachten)</h2>
+            <p>Kies een opleiding om kerntaken en opdrachten toe te voegen of in één keer te plakken vanuit Excel/CSV.</p>
+          </div>
+          <select id="tb-route-opl-select" class="tb-select" onchange="loadLeerroute()"></select>
+        </div>
+
+        <form onsubmit="addPijler(event)" class="tb-form-row" style="padding:0.85rem; background:var(--color-bg-subtle); border:1px solid var(--color-border); border-radius:var(--radius-control);">
+          <input type="text" id="new-pijler-badge" class="tb-input" required placeholder="Label (bijv. Kerntaak 1)" style="width:150px;">
+          <input type="text" id="new-pijler-title" class="tb-input" required placeholder="Titel kerntaak" style="flex:1; min-width:200px;">
+          <input type="text" id="new-pijler-sub" class="tb-input" placeholder="Korte toelichting (optioneel)" style="flex:1; min-width:180px;">
+          <button type="submit" class="btn-save">+ Kerntaak toevoegen</button>
+        </form>
+
+        <details style="margin-top:0.85rem; padding:0.75rem 1rem; border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-bg-subtle);">
+          <summary style="cursor:pointer; font-weight:700; font-size:0.86rem;">Snelle import vanuit Excel / CSV</summary>
+          <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0.45rem 0;">
+            Plak per regel: <code>Kerntaak; Vak; Titel opdracht; Omschrijving; Itslearning-link</code> (gescheiden door puntkomma <code>;</code>). Bestaande kerntaken worden automatisch hergebruikt en nieuwe vakken worden direct toegevoegd.
+          </p>
+          <textarea id="csv-import-input" rows="4" class="tb-textarea" style="width:100%;" placeholder="Kerntaak 1; Winkelpraktijk; Kassatraining; Oefen met afrekenen en retouren; https://noorderpoort.itslearning.com/..."></textarea>
+          <div style="margin-top:0.5rem; display:flex; justify-content:flex-end;">
+            <button type="button" class="btn-save" onclick="importLeerrouteCsv()">Regels importeren</button>
+          </div>
+        </details>
+
+        <div id="tb-pijlers-container"></div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span><strong>Edunovo</strong> • Teambeheer</span>
+      <span>Ontworpen en ontwikkeld door <a href="https://www.linkedin.com/in/renedejonge80/" target="_blank" rel="noopener noreferrer" style="color: var(--color-primary-accent); font-weight: 700; text-decoration: none;">René de Jonge</a></span>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast">Opgeslagen</div>
+  <script src="js/teambeheer.js"></script>
+</body>
+</html>

@@ -261,7 +261,33 @@
     let huidigeGebruikerId = null;
     let actiefTeamId = null;
     let isSuperAdmin = false;
+    let isSlb = false;
+    let mijnVakken = [];
+    let actieveModus = 'slb'; // 'slb' (hele klas) of 'vak' (alleen eigen vakken)
+    let onderdeelVakMap = {};
     let adminActief = false;
+
+    function getVakVoorOnderdeel(onderdeelId) {
+      if (onderdeelVakMap[onderdeelId]) return onderdeelVakMap[onderdeelId];
+      const id = String(onderdeelId || '').toLowerCase();
+      if (id.includes('avo_nl') || id.startsWith('nl_')) return 'Nederlands';
+      if (id.includes('avo_en') || id.startsWith('en_')) return 'Engels';
+      if (id.includes('avo_rek') || id.startsWith('rek_')) return 'Rekenen';
+      if (id.includes('avo_lb') || id.startsWith('lb_')) return 'Loopbaan & Burgerschap';
+      if (id.includes('bpv')) return 'BPV';
+      if (id.includes('keuze')) return 'Keuzedeel';
+      return '';
+    }
+
+    function filterVoortgangOpDocentRol(items) {
+      if (isSuperAdmin || actieveModus === 'slb') return items;
+      if (!mijnVakken.length) return [];
+      const vakSet = mijnVakken.map(v => v.toLowerCase());
+      return items.filter(v => {
+        const vak = getVakVoorOnderdeel(v.onderdeel_id).toLowerCase();
+        return vak && vakSet.includes(vak);
+      });
+    }
 
     function getItemStatus(item) {
       if (item.status) return item.status;
@@ -315,16 +341,44 @@
       if (!actiefTeamId) {
         const { data: lidRows } = await supabaseClient
           .from('team_leden')
-          .select('team_id')
+          .select('team_id, rol, is_slb, vakken')
           .eq('user_id', huidigeGebruikerId)
           .limit(1);
         if (lidRows && lidRows.length > 0) {
           actiefTeamId = lidRows[0].team_id;
+          isSlb = Boolean(lidRows[0].is_slb);
+          mijnVakken = Array.isArray(lidRows[0].vakken) ? lidRows[0].vakken : [];
+        }
+      } else {
+        const { data: lidRow } = await supabaseClient
+          .from('team_leden')
+          .select('rol, is_slb, vakken')
+          .eq('user_id', huidigeGebruikerId)
+          .eq('team_id', actiefTeamId)
+          .maybeSingle();
+        if (lidRow) {
+          isSlb = Boolean(lidRow.is_slb);
+          mijnVakken = Array.isArray(lidRow.vakken) ? lidRow.vakken : [];
         }
       }
 
+      if (!isSuperAdmin && !isSlb && !mijnVakken.length) {
+        toonGeenToegangMelding(
+          'Nog geen SLB-rol of vakken gekoppeld',
+          'Je account is goedgekeurd, maar je teambeheerder moet nog instellen of je SLB\'er bent en/of welke vakken je monitort.'
+        );
+        return;
+      }
+
+      actieveModus = (isSuperAdmin || isSlb) ? 'slb' : 'vak';
+
       const docentNaam = mijnProfiel.full_name || mijnProfiel.email || 'Docent';
-      document.getElementById('docentNaamLabel').textContent = `Ingelogd als ${docentNaam}`;
+      const rolTekst = isSuperAdmin
+        ? 'Super Admin'
+        : (isSlb && mijnVakken.length
+          ? 'SLB\'er & Vakdocent'
+          : (isSlb ? 'SLB\'er' : `Vakdocent (${mijnVakken.join(', ')})`));
+      document.getElementById('docentNaamLabel').textContent = `${docentNaam} • ${rolTekst}`;
 
       if (isSuperAdmin) {
         document.getElementById('adminToggleBtn').classList.remove('hidden');
@@ -332,9 +386,18 @@
         if (envSwitch) envSwitch.classList.remove('hidden');
       }
 
-      const slbSelect = document.getElementById('filterSlb');
-      if ([...slbSelect.options].some(o => o.value === docentNaam)) {
-        slbSelect.value = docentNaam;
+      if (actiefTeamId) {
+        const { data: slbRows } = await supabaseClient.rpc('get_team_slbers', { p_team_id: actiefTeamId });
+        const slbSelect = document.getElementById('filterSlb');
+        if (slbRows && slbRows.length) {
+          slbSelect.innerHTML = '<option value="ALLE">Alle SLB\'ers (Team)</option>' +
+            slbRows.map(s => `<option value="${escapeHtml(s.naam)}">${escapeHtml(s.naam)}</option>`).join('');
+        }
+        if (actieveModus === 'slb' && [...slbSelect.options].some(o => o.value === docentNaam)) {
+          slbSelect.value = docentNaam;
+        } else if (actieveModus === 'vak') {
+          slbSelect.value = 'ALLE';
+        }
       }
 
       laadGegevens();
@@ -372,11 +435,16 @@
     }
 
     async function laadGegevens() {
-      const [resProf, resVoort, resOpl, resDoc] = await Promise.all([
+      const [resProf, resVoort, resOpl, resDoc, resOnd] = await Promise.all([
         supabaseClient.from('profielen').select('*').eq('rol', 'student').order('naam', { ascending: true }),
         supabaseClient.from('voortgang').select('*'),
-        supabaseClient.from('opleidingen').select('*').order('naam', { ascending: true }),
-        supabaseClient.from('profiles').select('id, full_name, role, approved').eq('approved', true)
+        actiefTeamId
+          ? supabaseClient.from('opleidingen').select('*').eq('team_id', actiefTeamId).order('naam', { ascending: true })
+          : supabaseClient.from('opleidingen').select('*').order('naam', { ascending: true }),
+        supabaseClient.from('profiles').select('id, full_name, role, approved').eq('approved', true),
+        actiefTeamId
+          ? supabaseClient.from('leerroute_onderdelen').select('id, vak').eq('team_id', actiefTeamId)
+          : supabaseClient.from('leerroute_onderdelen').select('id, vak')
       ]);
 
       if (resProf.error || resVoort.error) {
@@ -392,6 +460,19 @@
       alleDocenten = resDoc.data || [];
       alleVoortgang = resVoort.data || [];
       alleOpleidingen = resOpl.data || [];
+
+      onderdeelVakMap = {};
+      (resOnd.data || []).forEach(o => {
+        onderdeelVakMap[o.id] = o.vak;
+      });
+
+      const oplFilter = document.getElementById('filterOpleiding');
+      if (oplFilter && alleOpleidingen.length) {
+        const prev = oplFilter.value;
+        oplFilter.innerHTML = '<option value="ALLE">Alle opleidingen</option>' +
+          alleOpleidingen.map(o => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.naam)}${o.crebo ? ' (' + escapeHtml(o.crebo) + ')' : ''}</option>`).join('');
+        if ([...oplFilter.options].some(o => o.value === prev)) oplFilter.value = prev;
+      }
 
       filterStudenten();
       if (isSuperAdmin) tekenAdminDashboard();
@@ -415,7 +496,8 @@
       let studentenMetActie = 0;
 
       basisLijst.forEach(student => {
-        const ingeleverd = alleVoortgang.filter(v => v.student_id === student.id && getItemStatus(v) === 'ingeleverd').length;
+        const studentVoortgang = filterVoortgangOpDocentRol(alleVoortgang.filter(v => v.student_id === student.id));
+        const ingeleverd = studentVoortgang.filter(v => getItemStatus(v) === 'ingeleverd').length;
         if (ingeleverd > 0) {
           totaalIngeleverdeItems += ingeleverd;
           studentenMetActie++;
@@ -433,7 +515,8 @@
 
       const gefilterd = basisLijst.filter(student => {
         if (gekozenStatus === 'INGELEVERD') {
-          return alleVoortgang.some(v => v.student_id === student.id && getItemStatus(v) === 'ingeleverd');
+          const studentVoortgang = filterVoortgangOpDocentRol(alleVoortgang.filter(v => v.student_id === student.id));
+          return studentVoortgang.some(v => getItemStatus(v) === 'ingeleverd');
         }
         return true;
       });
@@ -451,7 +534,7 @@
       }
 
       tbody.innerHTML = studentenLijst.map(student => {
-        const studentItems = alleVoortgang.filter(v => v.student_id === student.id);
+        const studentItems = filterVoortgangOpDocentRol(alleVoortgang.filter(v => v.student_id === student.id));
         const behaaldAantal = studentItems.filter(v => getItemStatus(v) === 'behaald').length;
         const ingeleverdAantal = studentItems.filter(v => getItemStatus(v) === 'ingeleverd').length;
         const totaalVoorOpleiding = student.opleiding === 'vakspecialist' ? 30 : 50;
@@ -645,7 +728,7 @@
 
 function openStudentDetails(studentId) {
       const student = alleStudenten.find(s => s.id === studentId);
-      const items = alleVoortgang.filter(v => v.student_id === studentId && getItemStatus(v) !== 'open');
+      const items = filterVoortgangOpDocentRol(alleVoortgang.filter(v => v.student_id === studentId && getItemStatus(v) !== 'open'));
 
       // Sorteer zodat 'ingeleverd' bovenaan staat voor snelle actie van de docent
       items.sort((a, b) => {
@@ -654,12 +737,21 @@ function openStudentDetails(studentId) {
       });
 
       document.getElementById('modalStudentNaam').textContent = student.naam;
-      document.getElementById('modalOpleiding').innerHTML = `
-        <select onchange="wijzigGebruikerVeld('${student.id}', 'opleiding', this.value)" class="bg-[#6D8196] text-white text-xs font-bold uppercase px-2.5 py-1 rounded-lg border border-[#586A7D] cursor-pointer">
-          <option value="vakspecialist" ${student.opleiding === 'vakspecialist' ? 'selected' : ''}>Vakspecialist Ondernemer (25997)</option>
-          <option value="handel" ${student.opleiding === 'handel' ? 'selected' : ''}>Ondernemer Handel (27121)</option>
-        </select>
-      `;
+      const oplObj = alleOpleidingen.find(o => o.id === student.opleiding);
+      const oplLabel = oplObj ? oplObj.naam : (student.opleiding === 'vakspecialist' ? 'Vakspecialist Ondernemer' : 'Ondernemer Handel');
+
+      if (isSuperAdmin || isSlb) {
+        const oplOptions = alleOpleidingen.length
+          ? alleOpleidingen.map(o => `<option value="${escapeHtml(o.id)}" ${student.opleiding === o.id ? 'selected' : ''}>${escapeHtml(o.naam)}${o.crebo ? ' (' + escapeHtml(o.crebo) + ')' : ''}</option>`).join('')
+          : `<option value="vakspecialist" ${student.opleiding === 'vakspecialist' ? 'selected' : ''}>Vakspecialist Ondernemer (25997)</option><option value="handel" ${student.opleiding === 'handel' ? 'selected' : ''}>Ondernemer Handel (27121)</option>`;
+        document.getElementById('modalOpleiding').innerHTML = `
+          <select onchange="wijzigGebruikerVeld('${student.id}', 'opleiding', this.value)" class="bg-[#6D8196] text-white text-xs font-bold uppercase px-2.5 py-1 rounded-lg border border-[#586A7D] cursor-pointer">
+            ${oplOptions}
+          </select>
+        `;
+      } else {
+        document.getElementById('modalOpleiding').textContent = oplLabel;
+      }
       document.getElementById('modalSlbNaam').textContent = `SLB'er: ${student.slb_docent || 'Niet ingesteld'}`;
 
       const lijstEl = document.getElementById('modalOnderdelenLijst');

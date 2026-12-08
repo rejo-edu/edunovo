@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkillTrack • Mijn Leerroute</title>
+  <link rel="icon" type="image/jpeg" href="../dashboard/edunovo-icon.jpg">
+  <link rel="stylesheet" href="../dashboard/css/edunovo-theme.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body { background-color: var(--color-bg-page); color: var(--color-text-main); font-family: var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-heading); }
+    @media print { .no-print { display: none !important; } body { background: #FFFFFF; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between text-[#4A4A4A]">
+
+  <header class="bg-[#4A4A4A] text-white border-b-4 border-[#6D8196]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-white px-3 py-1.5 rounded-lg border border-[#CBCBCB] flex items-center">
+          <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-7 w-auto object-contain">
+        </div>
+        <div>
+          <div id="route-crebo" class="text-xs font-semibold uppercase tracking-wider text-gray-300">Leerroute</div>
+          <h1 id="route-title" class="text-lg sm:text-xl font-extrabold text-white">Laden...</h1>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 no-print">
+        <span id="student-label" class="text-xs text-gray-200 font-semibold mr-1"></span>
+        <a href="index.html?profiel=1" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs font-semibold transition">Profiel</a>
+        <button onclick="window.print()" class="bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg text-xs font-semibold transition">Printen</button>
+        <button onclick="uitloggen()" class="bg-white/10 hover:bg-[#A64B4B] text-white px-3 py-2 rounded-lg text-xs font-semibold transition">Uitloggen</button>
+      </div>
+    </div>
+
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
+      <div class="flex justify-between text-xs font-bold mb-1">
+        <span id="progress-text">0 van 0 mijlpalen behaald</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="w-full bg-black/25 h-2.5 rounded-full overflow-hidden">
+        <div id="progress-bar" class="bg-[#6D8196] h-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-[#CBCBCB] flex flex-wrap items-center justify-between gap-3 no-print">
+      <span class="text-xs font-bold uppercase text-[#737373]">Filter op status</span>
+      <div class="flex flex-wrap gap-2">
+        <button onclick="setFilter('all')" id="flt-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#6D8196] text-white">Alles</button>
+        <button onclick="setFilter('open')" id="flt-open" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F4F4F0] text-[#4A4A4A] border border-[#CBCBCB]">Open</button>
+        <button onclick="setFilter('ingeleverd')" id="flt-ingeleverd" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F4F4F0] text-[#4A4A4A] border border-[#CBCBCB]">Ingeleverd</button>
+        <button onclick="setFilter('behaald')" id="flt-behaald" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F4F4F0] text-[#4A4A4A] border border-[#CBCBCB]">Behaald</button>
+      </div>
+    </div>
+
+    <div id="pijlers-container" class="space-y-5">
+      <div class="bg-white rounded-xl p-6 border border-[#CBCBCB] text-sm text-[#737373]">Leerroute ophalen...</div>
+    </div>
+  </main>
+
+  <div id="item-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-xl max-w-lg w-full border border-[#CBCBCB] shadow-2xl overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-5 flex justify-between items-start gap-3">
+        <div>
+          <div id="modal-vak" class="text-xs font-bold uppercase text-gray-300"></div>
+          <h2 id="modal-title" class="text-lg font-bold mt-1"></h2>
+        </div>
+        <button onclick="closeModal()" class="text-gray-300 hover:text-white text-2xl leading-none">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p id="modal-desc" class="text-sm text-[#4A4A4A]"></p>
+        <a id="modal-its-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-2 bg-[#6D8196] hover:bg-[#586A7D] text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+          <i class="ph-bold ph-arrow-square-out"></i>
+          <span>Openen in itslearning</span>
+        </a>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-[#737373] mb-1">Jouw notitie of resultaat</label>
+          <textarea id="modal-note" rows="3" placeholder="Noteer hier bijv. je inleverdatum of vraag..." class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm focus:outline-none focus:border-[#6D8196]"></textarea>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1">
+          <button type="button" onclick="saveItemStatus('open')" id="st-btn-open" class="py-2 rounded-lg text-xs font-bold border border-[#CBCBCB]">Nog open</button>
+          <button type="button" onclick="saveItemStatus('ingeleverd')" id="st-btn-ingeleverd" class="py-2 rounded-lg text-xs font-bold border border-[#CBCBCB]">Ingeleverd</button>
+          <button type="button" onclick="saveItemStatus('behaald')" id="st-btn-behaald" class="py-2 rounded-lg text-xs font-bold border border-[#CBCBCB]">Behaald</button>
+        </div>
+      </div>
+      <div class="bg-[#F4F4F0] px-5 py-3 border-t border-[#CBCBCB] flex justify-end">
+        <button onclick="closeModal()" class="bg-[#4A4A4A] text-white px-4 py-2 rounded-lg text-xs font-bold">Sluiten</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-[#CBCBCB] py-4 px-6 mt-8">
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#737373]">
+      <div class="flex items-center gap-2">
+        <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-5 w-auto rounded">
+        <span>SkillTrack • Voortgangsregistratie</span>
+      </div>
+      <div class="font-semibold text-[#4A4A4A]">Ontworpen en ontwikkeld door <a href="https://www.linkedin.com/in/renedejonge80/" target="_blank" rel="noopener noreferrer" class="font-bold text-[#6D8196] hover:text-[#586A7D] hover:underline">René de Jonge</a></div>
+    </div>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://zusxpspppahpnnwehyly.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_qt8y504lX4oB0VBoRmX9AQ_1bBgE9L2';
+    const sbClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUserId = null;
+    let opleidingId = null;
+    let pijlers = [];
+    let onderdelen = [];
+    let voortgangMap = {};
+    let expanded = {};
+    let activeFilter = 'all';
+    let modalItemId = null;
+
+    function esc(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    async function initRoute() {
+      const { data: { session } } = await sbClient.auth.getSession();
+      if (!session) { window.location.href = 'index.html'; return; }
+      currentUserId = session.user.id;
+
+      const { data: profiel } = await sbClient.from('profielen').select('*').eq('id', currentUserId).maybeSingle();
+      const params = new URLSearchParams(window.location.search);
+      opleidingId = params.get('opleiding') || (profiel ? profiel.opleiding : null);
+      if (!opleidingId) { window.location.href = 'index.html'; return; }
+
+      if (profiel && profiel.naam) {
+        document.getElementById('student-label').textContent = profiel.naam;
+      }
+
+      const [oRes, pRes, iRes, vRes] = await Promise.all([
+        sbClient.from('opleidingen').select('*').eq('id', opleidingId).maybeSingle(),
+        sbClient.from('leerroute_pijlers').select('*').eq('opleiding_id', opleidingId).order('sort_order'),
+        sbClient.from('leerroute_onderdelen').select('*').eq('opleiding_id', opleidingId).order('sort_order'),
+        sbClient.from('voortgang').select('*').eq('student_id', currentUserId)
+      ]);
+
+      if (oRes.data) {
+        document.getElementById('route-title').textContent = oRes.data.naam;
+        document.getElementById('route-crebo').textContent = oRes.data.crebo ? `CREBO ${oRes.data.crebo}` : 'Leerroute';
+      }
+
+      pijlers = pRes.data || [];
+      onderdelen = iRes.data || [];
+      (vRes.data || []).forEach(v => {
+        voortgangMap[v.onderdeel_id] = {
+          status: v.status || (v.afgerond ? 'behaald' : 'open'),
+          notitie: v.notitie || ''
+        };
+      });
+
+      renderAll();
+    }
+
+    function setFilter(f) {
+      activeFilter = f;
+      ['all', 'open', 'ingeleverd', 'behaald'].forEach(k => {
+        const el = document.getElementById('flt-' + k);
+        el.className = k === f
+          ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#6D8196] text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-[#F4F4F0] text-[#4A4A4A] border border-[#CBCBCB]';
+      });
+      renderAll();
+    }
+
+    function togglePijler(id) {
+      expanded[id] = !expanded[id];
+      renderAll();
+    }
+
+    function renderAll() {
+      const total = onderdelen.length;
+      const done = onderdelen.filter(o => (voortgangMap[o.id]?.status || 'open') === 'behaald').length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      document.getElementById('progress-text').textContent = `${done} van ${total} mijlpalen behaald`;
+      document.getElementById('progress-pct').textContent = `${pct}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      const wrap = document.getElementById('pijlers-container');
+      if (!pijlers.length) {
+        wrap.innerHTML = '<div class="bg-white rounded-xl p-6 border border-[#CBCBCB] text-sm text-[#737373]">Er zijn nog geen kerntaken toegevoegd aan deze opleiding.</div>';
+        return;
+      }
+
+      wrap.innerHTML = pijlers.map(p => {
+        const items = onderdelen.filter(o => o.pijler_id === p.id);
+        const pDone = items.filter(o => (voortgangMap[o.id]?.status || 'open') === 'behaald').length;
+        const pPct = items.length ? Math.round((pDone / items.length) * 100) : 0;
+        const isOpen = !!expanded[p.id];
+
+        const filteredItems = items.filter(o => {
+          const st = voortgangMap[o.id]?.status || 'open';
+          return activeFilter === 'all' || st === activeFilter;
+        });
+
+        const itemsHtml = filteredItems.length
+          ? filteredItems.map(o => {
+              const st = voortgangMap[o.id]?.status || 'open';
+              const badge = st === 'behaald'
+                ? '<span class="bg-[#4E7A65] text-white text-[11px] font-bold px-2 py-0.5 rounded">Behaald</span>'
+                : (st === 'ingeleverd'
+                  ? '<span class="bg-[#B58938] text-white text-[11px] font-bold px-2 py-0.5 rounded">Ingeleverd</span>'
+                  : `<span class="bg-[#6D8196] text-white text-[11px] font-bold px-2 py-0.5 rounded">${esc(o.vak)}</span>`);
+
+              return `
+                <div onclick="openModal('${esc(o.id)}')" class="p-4 rounded-xl border border-[#CBCBCB] hover:border-[#6D8196] bg-white cursor-pointer transition flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div class="flex items-center gap-2 mb-1">${badge} <span class="text-xs text-[#737373]">${esc(o.vak)}</span></div>
+                    <div class="font-bold text-sm text-[#4A4A4A]">${esc(o.title)}</div>
+                    ${o.description ? `<div class="text-xs text-[#737373] mt-0.5">${esc(o.description)}</div>` : ''}
+                  </div>
+                  <span class="text-xs font-semibold text-[#6D8196]">Details →</span>
+                </div>
+              `;
+            }).join('')
+          : '<div class="text-xs text-[#737373] italic">Geen opdrachten binnen dit filter.</div>';
+
+        return `
+          <section class="bg-white rounded-xl border border-[#CBCBCB] overflow-hidden shadow-sm">
+            <div onclick="togglePijler('${esc(p.id)}')" class="bg-[#4A4A4A] text-white p-5 border-b-4 border-[#6D8196] cursor-pointer flex flex-wrap justify-between items-center gap-3">
+              <div>
+                <span class="text-xs font-bold uppercase bg-[#6D8196] px-2.5 py-0.5 rounded">${esc(p.badge)}</span>
+                <h2 class="text-lg font-extrabold mt-1.5">${esc(p.title)}</h2>
+                ${p.subtitle ? `<p class="text-xs text-gray-300 mt-0.5">${esc(p.subtitle)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-bold bg-black/25 px-3 py-1 rounded-full">${pDone}/${items.length} (${pPct}%)</span>
+                <span class="no-print text-xs font-bold bg-[#6D8196] px-3 py-1 rounded-full">${isOpen ? 'Verberg' : `Toon (${items.length})`}</span>
+              </div>
+            </div>
+            <div class="${isOpen ? 'block' : 'hidden'} print:block p-5 space-y-3 bg-[#F4F4F0]/50">
+              ${itemsHtml}
+            </div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function openModal(id) {
+      modalItemId = id;
+      const item = onderdelen.find(o => o.id === id);
+      if (!item) return;
+      const v = voortgangMap[id] || { status: 'open', notitie: '' };
+      document.getElementById('modal-vak').textContent = item.vak;
+      document.getElementById('modal-title').textContent = item.title;
+      document.getElementById('modal-desc').textContent = item.description || '';
+      document.getElementById('modal-note').value = v.notitie || '';
+      const linkEl = document.getElementById('modal-its-link');
+      if (item.itslearning_url) {
+        linkEl.href = item.itslearning_url;
+        linkEl.classList.remove('hidden');
+      } else {
+        linkEl.classList.add('hidden');
+      }
+      updateModalButtons(v.status);
+      document.getElementById('item-modal').classList.remove('hidden');
+    }
+
+    function updateModalButtons(st) {
+      document.getElementById('st-btn-open').className = st === 'open' ? 'py-2 rounded-lg text-xs font-bold bg-[#6D8196] text-white' : 'py-2 rounded-lg text-xs font-bold border border-[#CBCBCB] bg-white';
+      document.getElementById('st-btn-ingeleverd').className = st === 'ingeleverd' ? 'py-2 rounded-lg text-xs font-bold bg-[#B58938] text-white' : 'py-2 rounded-lg text-xs font-bold border border-[#CBCBCB] bg-white';
+      document.getElementById('st-btn-behaald').className = st === 'behaald' ? 'py-2 rounded-lg text-xs font-bold bg-[#4E7A65] text-white' : 'py-2 rounded-lg text-xs font-bold border border-[#CBCBCB] bg-white';
+    }
+
+    async function saveItemStatus(newStatus) {
+      if (!modalItemId) return;
+      const note = document.getElementById('modal-note').value.trim();
+      const item = onderdelen.find(o => o.id === modalItemId);
+      voortgangMap[modalItemId] = { status: newStatus, notitie: note };
+      updateModalButtons(newStatus);
+      renderAll();
+
+      await sbClient.from('voortgang').upsert({
+        student_id: currentUserId,
+        onderdeel_id: modalItemId,
+        afgerond: newStatus === 'behaald',
+        status: newStatus,
+        notitie: note,
+        itslearning_url: item ? (item.itslearning_url || '') : '',
+        bijgewerkt_op: new Date().toISOString()
+      }, { onConflict: 'student_id,onderdeel_id' });
+    }
+
+    async function closeModal() {
+      if (modalItemId) {
+        const cur = voortgangMap[modalItemId] || { status: 'open', notitie: '' };
+        const note = document.getElementById('modal-note').value.trim();
+        if (note !== cur.notitie) {
+          await saveItemStatus(cur.status);
+        }
+      }
+      modalItemId = null;
+      document.getElementById('item-modal').classList.add('hidden');
+    }
+
+    async function uitloggen() {
+      await sbClient.auth.signOut();
+      window.location.href = 'index.html';
+    }
+
+    initRoute();
+  </script>
+</body>
+</html>

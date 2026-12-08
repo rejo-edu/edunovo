@@ -140,6 +140,13 @@
         </div>
 
         <div>
+          <label class="block text-sm font-semibold mb-1">Team</label>
+          <select id="teamInput" onchange="laadTeamOpties(this.value)" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196] bg-white">
+            <option value="ondernemer-handel">Noorderpoort • Ondernemer Handel &amp; Retail</option>
+          </select>
+        </div>
+
+        <div>
           <label class="block text-sm font-semibold mb-1">Opleiding</label>
           <select id="opleidingInput" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196] bg-white">
             <option value="vakspecialist">Vakspecialist Ondernemer (25997)</option>
@@ -152,7 +159,7 @@
           <select id="slbInput" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196] bg-white">
             <option value="René de Jonge">René de Jonge</option>
             <option value="Jos Zuidema">Jos Zuidema</option>
-            <option value="Overig team BOS7">Overig team BOS7</option>
+            <option value="Overig">Overig</option>
           </select>
         </div>
 
@@ -368,12 +375,47 @@
       if (profiel && profiel.rol === 'student' && !urlParams.has('profiel')) {
         stuurDoorNaarPortaal('student', profiel.opleiding);
       } else {
+        await laadTeamsVoorStudent();
+        const gekozenTeam = (profiel && profiel.team_id) || 'ondernemer-handel';
+        document.getElementById('teamInput').value = gekozenTeam;
+        await laadTeamOpties(gekozenTeam);
+
         if (profiel) {
           document.getElementById('naamInput').value = profiel.naam || '';
-          document.getElementById('opleidingInput').value = profiel.opleiding || 'vakspecialist';
-          document.getElementById('slbInput').value = profiel.slb_docent || 'René de Jonge';
+          if (profiel.opleiding) document.getElementById('opleidingInput').value = profiel.opleiding;
+          if (profiel.slb_docent) document.getElementById('slbInput').value = profiel.slb_docent;
         }
         toonProfielScherm();
+      }
+    }
+
+    async function laadTeamsVoorStudent() {
+      const { data } = await supabaseClient.from('teams').select('id, naam, school_naam').order('naam');
+      if (data && data.length) {
+        const sel = document.getElementById('teamInput');
+        sel.innerHTML = data.map(t => `<option value="${t.id}">${(t.school_naam ? t.school_naam + ' • ' : '') + t.naam}</option>`).join('');
+      }
+    }
+
+    async function laadTeamOpties(teamId) {
+      if (!teamId) return;
+      const [oRes, sRes] = await Promise.all([
+        supabaseClient.from('opleidingen').select('id, naam, crebo').eq('team_id', teamId).order('naam'),
+        supabaseClient.rpc('get_team_slbers', { p_team_id: teamId })
+      ]);
+
+      const oplSel = document.getElementById('opleidingInput');
+      if (oRes.data && oRes.data.length) {
+        oplSel.innerHTML = oRes.data.map(o => `<option value="${o.id}">${o.naam}${o.crebo ? ' (' + o.crebo + ')' : ''}</option>`).join('');
+      } else {
+        oplSel.innerHTML = '<option value="">Nog geen opleidingen in dit team</option>';
+      }
+
+      const slbSel = document.getElementById('slbInput');
+      if (sRes.data && sRes.data.length) {
+        slbSel.innerHTML = sRes.data.map(s => `<option value="${s.naam}">${s.naam}</option>`).join('') + '<option value="Overig">Overig</option>';
+      } else {
+        slbSel.innerHTML = '<option value="Overig">Overig</option>';
       }
     }
 
@@ -389,6 +431,7 @@
         id: huidigeGebruiker.id,
         naam: document.getElementById('naamInput').value,
         rol: 'student',
+        team_id: document.getElementById('teamInput').value || 'ondernemer-handel',
         opleiding: document.getElementById('opleidingInput').value,
         slb_docent: document.getElementById('slbInput').value
       };
@@ -406,8 +449,10 @@
     function stuurDoorNaarPortaal(rol, opleiding) {
       if (opleiding === 'handel') {
         window.location.href = 'ST-OHD-4.html';
-      } else {
+      } else if (opleiding === 'vakspecialist') {
         window.location.href = 'ST-VSO-26.html';
+      } else {
+        window.location.href = 'route.html?opleiding=' + encodeURIComponent(opleiding);
       }
     }
 
