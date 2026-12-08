@@ -16,6 +16,6 @@
 - Zet nooit geheime API-keys (zoals de service_role key) in de frontend code.
 
 ## Vormgeving en huisstijl
-- Houd het ontwerp strak, overzichtelijk en mobielvriendelijk.
-- Gebruik voor onderwijsprojecten (Noorderpoort/SkillTrack) de kleuren geel, zwart en wit met hoog contrast.
-- Gebruik voor GeldGrip een rustige, overzichtelijke indeling met duidelijke tabellen en grafieken.
+- Houd het ontwerp strak, rustig, zakelijk en mobielvriendelijk op basis van het **Ink wash** kleurenpalet.
+- Gebruik altijd de centrale huisstijlvariabelen uit `dashboard/css/edunovo-theme.css` (`#4A4A4A`, `#6D8196`, `#FFFFE3`, `#FFFFFF`, `#F4F4F0`, `#CBCBCB`).
+- Gebruik `'Plus Jakarta Sans'` voor koppen en `'Inter'` voor platte tekst en tabellen.

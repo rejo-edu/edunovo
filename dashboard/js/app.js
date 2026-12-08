@@ -35,13 +35,13 @@ var defaultConfig = {
   skilltrackUrl: '../skilltrack/slb-portaal.html',
   keuzedelenUrl: '../keuzedelenplatform/',
   tools: [
-    { name: 'Noorderportal', url: 'https://www.noorderportal.nl/', color: '#8CC63F' },
-    { name: 'Gemini', url: 'https://gemini.google.com/', color: '#2BB6A8' },
-    { name: 'Itslearning', url: 'https://noorderpoort.itslearning.com/', color: '#F59E0B' },
-    { name: 'LessonUp', url: 'https://www.lessonup.com/', color: '#8CC63F' },
-    { name: 'Microsoft Teams', url: 'https://teams.microsoft.com/', color: '#4F46E5' },
-    { name: 'Outlook Mail', url: 'https://outlook.office.com/', color: '#0284C7' },
-    { name: 'GitHub Edunovo', url: 'https://github.com/rejo-edu/edunovo', color: '#04153B' }
+    { name: 'Noorderportal', url: 'https://www.noorderportal.nl/', color: '#4E7A65' },
+    { name: 'Gemini', url: 'https://gemini.google.com/', color: '#6D8196' },
+    { name: 'Itslearning', url: 'https://noorderpoort.itslearning.com/', color: '#B58938' },
+    { name: 'LessonUp', url: 'https://www.lessonup.com/', color: '#4E7A65' },
+    { name: 'Microsoft Teams', url: 'https://teams.microsoft.com/', color: '#6D8196' },
+    { name: 'Outlook Mail', url: 'https://outlook.office.com/', color: '#586A7D' },
+    { name: 'GitHub Edunovo', url: 'https://github.com/rejo-edu/edunovo', color: '#4A4A4A' }
   ],
   quotes: [
     { text: 'Leren gebeurt pas echt wanneer studenten zelf keuzes durven maken in de praktijk.', author: 'Praktijkwijsheid MBO' },
@@ -636,7 +636,7 @@ function renderLinksAndTools() {
   var container = document.getElementById('tools-container');
   container.innerHTML = config.tools.map(function(t) {
     return '<a class="tool-btn" href="' + esc(t.url) + '" target="_blank" rel="noopener noreferrer">' +
-      '<span class="tool-dot" style="background:' + esc(t.color || '#2BB6A8') + ';"></span>' +
+      '<span class="tool-dot" style="background:' + esc(t.color || '#6D8196') + ';"></span>' +
       '<span>' + esc(t.name) + '</span>' +
       '</a>';
   }).join('');
@@ -884,7 +884,7 @@ async function loadPendingApprovals() {
       return '<option value="' + esc(t.id) + '"' + (t.id === chosenTeam ? ' selected' : '') + '>' + esc(lbl) + '</option>';
     }).join('');
 
-    return '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.65rem 0.75rem; border:1px solid var(--border-color); border-radius:10px; background:#F8FAFC;">' +
+    return '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.65rem 0.75rem; border:1px solid var(--border-color); border-radius:var(--radius-control); background:var(--color-bg-subtle);">' +
       '<div>' +
         '<div style="font-weight:700; font-size:0.9rem; color:var(--text-main);">' + esc(p.full_name || 'Nieuwe collega') + '</div>' +
         '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(p.email || '') + '</div>' +
@@ -973,7 +973,7 @@ function addToolFromSettings() {
   var url = document.getElementById('new-tool-link').value.trim();
   if (!name || !url) return;
   if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
-  draftTools.push({ name: name, url: url, color: '#2BB6A8' });
+  draftTools.push({ name: name, url: url, color: '#6D8196' });
   document.getElementById('new-tool-title').value = '';
   document.getElementById('new-tool-link').value = '';
   renderDraftTools();

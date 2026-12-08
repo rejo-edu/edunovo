@@ -1,14 +1,38 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
 
 :root {
-  --color-primary-dark: #04153B;
-  --color-primary-accent: #4254E8;
-  --color-accent-soft: #EEF1FD;
-  --color-bg-page: #F8FAFC;
-  --color-bg-card: #FFFFFF;
-  --color-border: #E2E8F0;
-  --color-text-main: #04153B;
-  --color-text-muted: #475569;
+  /* Ink Wash kleurenpalet */
+  --color-primary-dark: #4A4A4A;    /* Antraciet voor koppen, tekst en zijmenu */
+  --color-primary-accent: #6D8196;  /* Staalblauw voor knoppen, links en actieve states */
+  --color-accent-hover: #586A7D;    /* Iets donkerder staalblauw voor hover op knoppen */
+  --color-bg-page: #FFFFE3;         /* Zacht crème als rustige basiskleur */
+  --color-bg-card: #FFFFFF;         /* Helder wit voor kaarten, tabellen en formulieren */
+  --color-bg-subtle: #F4F4F0;       /* Subtiele achtergrond voor tabelkoppen en hover-rijen */
+  --color-border: #CBCBCB;          /* Zacht grijs voor randen en scheidingslijnen */
+
+  /* Tekstkleuren */
+  --color-text-main: #4A4A4A;       /* Primaire leesbare tekst */
+  --color-text-muted: #737373;      /* Secundaire tekst, labels en toelichting */
+  --color-text-on-dark: #FFFFFF;    /* Witte tekst op donkere of blauwe knoppen */
+
+  /* Statuskleuren (afgestemd op de rustige stijl) */
+  --color-status-success: #4E7A65;
+  --color-status-warning: #B58938;
+  --color-status-danger: #A64B4B;
+
+  /* Typografie en afronding */
   --font-heading: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'Inter', sans-serif;
+  --radius-card: 12px;
+  --radius-control: 8px;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg-page);
+  color: var(--color-text-main);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
 }

@@ -3,23 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkillTrack - Inloggen & Profiel | Noorderpoort</title>
+  <title>SkillTrack - Inloggen & Profiel | Edunovo</title>
+  <link rel="stylesheet" href="../dashboard/css/edunovo-theme.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { background-color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--color-bg-page); color: var(--color-text-main); font-family: var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-heading); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between text-zinc-900">
+<body class="min-h-screen flex flex-col justify-between text-[#4A4A4A]">
 
   <!-- Bovenbalk -->
-  <header class="bg-black text-white py-4 px-6 border-b-4 border-[#FFCC00] flex justify-between items-center">
+  <header class="bg-[#4A4A4A] text-white py-4 px-6 border-b-4 border-[#6D8196] flex justify-between items-center">
     <div class="flex items-center gap-3">
-      <div class="bg-white px-3 py-1.5 rounded flex items-center">
+      <div class="bg-white px-3 py-1.5 rounded-lg flex items-center border border-[#CBCBCB]">
         <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-7 w-auto object-contain">
       </div>
     </div>
-    <button id="logoutBtn" onclick="uitloggen()" class="hidden text-sm bg-zinc-800 hover:bg-zinc-700 text-white px-4 py-2 rounded font-medium transition">
+    <button id="logoutBtn" onclick="uitloggen()" class="hidden text-sm bg-[#6D8196] hover:bg-[#586A7D] text-white px-4 py-2 rounded-lg font-medium transition">
       Uitloggen
     </button>
   </header>
@@ -31,18 +33,18 @@
     <div id="meldingBox" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded shadow-lg text-sm font-bold z-50 text-center"></div>
 
     <!-- SCHERM 1: Inloggen & Registreren -->
-    <div id="authScherm" class="bg-white w-full max-w-md rounded-lg shadow-md border border-zinc-200 overflow-hidden">
-      <div class="bg-black text-white p-6">
+    <div id="authScherm" class="bg-white w-full max-w-md rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-6">
         <h1 class="text-2xl font-bold">Welkom bij SkillTrack</h1>
-        <p class="text-zinc-300 text-sm mt-1">Log in als student om jouw leerroute en voortgang te openen.</p>
+        <p class="text-gray-200 text-sm mt-1">Log in als student om jouw leerroute en voortgang te openen.</p>
       </div>
 
       <!-- Tabbladen -->
-      <div class="flex border-b border-zinc-200">
-        <button id="tabInloggen" onclick="wisselTab('inloggen')" class="w-1/2 py-3 text-sm font-bold border-b-2 border-[#FFCC00] bg-zinc-50">
+      <div class="flex border-b border-[#CBCBCB]">
+        <button id="tabInloggen" onclick="wisselTab('inloggen')" class="w-1/2 py-3 text-sm font-bold border-b-2 border-[#6D8196] bg-[#F4F4F0] text-[#4A4A4A]">
           Inloggen
         </button>
-        <button id="tabRegistreren" onclick="wisselTab('registreren')" class="w-1/2 py-3 text-sm font-medium text-zinc-500 hover:text-black">
+        <button id="tabRegistreren" onclick="wisselTab('registreren')" class="w-1/2 py-3 text-sm font-medium text-[#737373] hover:text-[#4A4A4A]">
           Account aanmaken
         </button>
       </div>
@@ -51,94 +53,94 @@
       <form id="authForm" onsubmit="verwerkAuth(event)" class="p-6 space-y-4">
         <div>
           <label for="emailInput" class="block text-sm font-semibold mb-1">School e-mailadres</label>
-          <input type="email" id="emailInput" name="email" autocomplete="username" required placeholder="naam@st.noorderpoort.nl" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black">
+          <input type="email" id="emailInput" name="email" autocomplete="username" required placeholder="naam@st.noorderpoort.nl" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196]">
         </div>
 
         <div>
           <div class="flex justify-between items-center mb-1">
             <label for="wachtwoordInput" class="block text-sm font-semibold">Wachtwoord</label>
-            <button type="button" id="vergetenLink" onclick="toonVergetenScherm()" class="text-xs font-semibold text-zinc-500 hover:text-black underline">
+            <button type="button" id="vergetenLink" onclick="toonVergetenScherm()" class="text-xs font-semibold text-[#6D8196] hover:text-[#586A7D] underline">
               Wachtwoord vergeten?
             </button>
           </div>
-          <input type="password" id="wachtwoordInput" name="password" autocomplete="current-password" required minlength="6" placeholder="Minimaal 6 tekens" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black">
+          <input type="password" id="wachtwoordInput" name="password" autocomplete="current-password" required minlength="6" placeholder="Minimaal 6 tekens" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196]">
         </div>
 
         <div id="onthoudMijRij" class="flex items-center justify-between pt-1">
-          <label class="inline-flex items-center gap-2 text-xs font-semibold text-zinc-700 cursor-pointer select-none">
-            <input type="checkbox" id="onthoudMijInput" checked class="w-4 h-4 accent-black rounded border-zinc-300">
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-[#4A4A4A] cursor-pointer select-none">
+            <input type="checkbox" id="onthoudMijInput" checked class="w-4 h-4 accent-[#6D8196] rounded border-[#CBCBCB]">
             <span>Ingelogd blijven op dit apparaat</span>
           </label>
         </div>
 
-        <button type="submit" id="submitBtn" class="w-full bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold py-2.5 rounded transition">
+        <button type="submit" id="submitBtn" class="w-full bg-[#6D8196] hover:bg-[#586A7D] text-white font-bold py-2.5 rounded-lg transition">
           Inloggen
         </button>
 
-        <div class="pt-2 border-t border-zinc-100 text-center text-xs text-zinc-500">
-          Ben je docent? <a href="../dashboard/" class="font-bold text-black hover:underline">Log in via het Edunovo Portaal →</a>
+        <div class="pt-2 border-t border-[#CBCBCB] text-center text-xs text-[#737373]">
+          Ben je docent? <a href="../dashboard/" class="font-bold text-[#6D8196] hover:text-[#586A7D] hover:underline">Log in via het Edunovo Portaal →</a>
         </div>
       </form>
     </div>
 
     <!-- SCHERM 1B: Wachtwoord vergeten aanvragen -->
-    <div id="vergetenScherm" class="hidden bg-white w-full max-w-md rounded-lg shadow-md border border-zinc-200 overflow-hidden">
-      <div class="bg-black text-white p-6">
+    <div id="vergetenScherm" class="hidden bg-white w-full max-w-md rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-6">
         <h2 class="text-2xl font-bold">Wachtwoord herstellen</h2>
-        <p class="text-zinc-300 text-sm mt-1">Vul je school e-mailadres in om een herstellink te ontvangen.</p>
+        <p class="text-gray-200 text-sm mt-1">Vul je school e-mailadres in om een herstellink te ontvangen.</p>
       </div>
 
       <form onsubmit="verstuurHerstelMail(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-sm font-semibold mb-1">School e-mailadres</label>
-          <input type="email" id="herstelEmailInput" required placeholder="naam@st.noorderpoort.nl" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black">
+          <input type="email" id="herstelEmailInput" required placeholder="naam@st.noorderpoort.nl" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196]">
         </div>
 
-        <button type="submit" class="w-full bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold py-2.5 rounded transition">
+        <button type="submit" class="w-full bg-[#6D8196] hover:bg-[#586A7D] text-white font-bold py-2.5 rounded-lg transition">
           Stuur herstellink
         </button>
 
-        <button type="button" onclick="terugNaarInloggen()" class="w-full text-xs font-semibold text-zinc-500 hover:text-black py-1">
+        <button type="button" onclick="terugNaarInloggen()" class="w-full text-xs font-semibold text-[#737373] hover:text-[#4A4A4A] py-1">
           Terug naar inloggen
         </button>
       </form>
     </div>
 
     <!-- SCHERM 1C: Nieuw wachtwoord instellen na klikken op e-maillink -->
-    <div id="nieuwWachtwoordScherm" class="hidden bg-white w-full max-w-md rounded-lg shadow-md border border-zinc-200 overflow-hidden">
-      <div class="bg-black text-white p-6">
+    <div id="nieuwWachtwoordScherm" class="hidden bg-white w-full max-w-md rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-6">
         <h2 class="text-2xl font-bold">Nieuw wachtwoord kiezen</h2>
-        <p class="text-zinc-300 text-sm mt-1">Typ hieronder een nieuw wachtwoord voor je SkillTrack-account.</p>
+        <p class="text-gray-200 text-sm mt-1">Typ hieronder een nieuw wachtwoord voor je SkillTrack-account.</p>
       </div>
 
       <form onsubmit="slaNieuwWachtwoordOp(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-sm font-semibold mb-1">Nieuw wachtwoord</label>
-          <input type="password" id="nieuwWachtwoordInput" required minlength="6" placeholder="Minimaal 6 tekens" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black">
+          <input type="password" id="nieuwWachtwoordInput" required minlength="6" placeholder="Minimaal 6 tekens" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196]">
         </div>
 
-        <button type="submit" class="w-full bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold py-2.5 rounded transition">
+        <button type="submit" class="w-full bg-[#6D8196] hover:bg-[#586A7D] text-white font-bold py-2.5 rounded-lg transition">
           Nieuw wachtwoord opslaan
         </button>
       </form>
     </div>
 
     <!-- SCHERM 2: Profiel instellen na inloggen -->
-    <div id="profielScherm" class="hidden bg-white w-full max-w-lg rounded-lg shadow-md border border-zinc-200 overflow-hidden">
-      <div class="bg-black text-white p-6">
+    <div id="profielScherm" class="hidden bg-white w-full max-w-lg rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-6">
         <h2 class="text-2xl font-bold">Jouw profiel instellen</h2>
-        <p class="text-zinc-300 text-sm mt-1">Controleer je gegevens zodat je direct op de juiste plek start.</p>
+        <p class="text-gray-200 text-sm mt-1">Controleer je gegevens zodat je direct op de juiste plek start.</p>
       </div>
 
       <form onsubmit="slaProfielOp(event)" class="p-6 space-y-4">
         <div>
           <label class="block text-sm font-semibold mb-1">Voor- en achternaam</label>
-          <input type="text" id="naamInput" required placeholder="Bijvoorbeeld Arwin de Jonge" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black">
+          <input type="text" id="naamInput" required placeholder="Bijvoorbeeld Arwin de Jonge" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196]">
         </div>
 
         <div>
           <label class="block text-sm font-semibold mb-1">Opleiding</label>
-          <select id="opleidingInput" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black bg-white">
+          <select id="opleidingInput" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196] bg-white">
             <option value="vakspecialist">Vakspecialist Ondernemer (25997)</option>
             <option value="handel">Ondernemer Handel en Dienstverlening (27121)</option>
           </select>
@@ -146,7 +148,7 @@
 
         <div id="slbVeld">
           <label class="block text-sm font-semibold mb-1">Mijn SLB'er</label>
-          <select id="slbInput" class="w-full px-3 py-2 border border-zinc-300 rounded focus:outline-none focus:border-black bg-white">
+          <select id="slbInput" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg focus:outline-none focus:border-[#6D8196] bg-white">
             <option value="René de Jonge">René de Jonge</option>
             <option value="Jos Zuidema">Jos Zuidema</option>
             <option value="Overig team BOS7">Overig team BOS7</option>
@@ -154,7 +156,7 @@
         </div>
 
         <div class="pt-2 flex gap-3">
-          <button type="submit" class="w-full bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold py-2.5 rounded transition">
+          <button type="submit" class="w-full bg-[#6D8196] hover:bg-[#586A7D] text-white font-bold py-2.5 rounded-lg transition">
             Opslaan en doorgaan
           </button>
         </div>
@@ -164,9 +166,9 @@
   </main>
 
   <!-- Voettekst -->
-  <footer class="bg-white border-t border-zinc-200 py-4 px-6 text-center text-xs text-zinc-500">
+  <footer class="bg-white border-t border-[#CBCBCB] py-4 px-6 text-center text-xs text-[#737373]">
     SkillTrack is een hulpmiddel voor voortgangsregistratie binnen Noorderpoort. Officiële beoordelingen verlopen via itslearning.
-    <div class="mt-1 font-semibold text-zinc-600">Ontworpen en ontwikkeld door <span class="text-black font-bold">rejo-edu</span></div>
+    <div class="mt-1 font-semibold text-[#4A4A4A]">Ontworpen en ontwikkeld door <span class="font-bold">rejo-edu</span></div>
   </footer>
 
   <script>
@@ -233,7 +235,7 @@
     function toonMelding(tekst, isFout = false) {
       const box = document.getElementById('meldingBox');
       box.textContent = tekst;
-      box.className = `fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded shadow-lg text-sm font-bold z-50 text-center ${isFout ? 'bg-red-600 text-white' : 'bg-black text-[#FFCC00] border border-[#FFCC00]'}`;
+      box.className = `fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded-lg shadow-lg text-sm font-bold z-50 text-center ${isFout ? 'bg-[#A64B4B] text-white' : 'bg-[#4A4A4A] text-white border border-[#6D8196]'}`;
       box.classList.remove('hidden');
       setTimeout(() => box.classList.add('hidden'), 4500);
     }
@@ -246,13 +248,13 @@
       const vergetenLink = document.getElementById('vergetenLink');
 
       if (modus === 'inloggen') {
-        tabIn.className = 'w-1/2 py-3 text-sm font-bold border-b-2 border-[#FFCC00] bg-zinc-50';
-        tabReg.className = 'w-1/2 py-3 text-sm font-medium text-zinc-500 hover:text-black';
+        tabIn.className = 'w-1/2 py-3 text-sm font-bold border-b-2 border-[#6D8196] bg-[#F4F4F0] text-[#4A4A4A]';
+        tabReg.className = 'w-1/2 py-3 text-sm font-medium text-[#737373] hover:text-[#4A4A4A]';
         btn.textContent = 'Inloggen';
         vergetenLink.classList.remove('hidden');
       } else {
-        tabReg.className = 'w-1/2 py-3 text-sm font-bold border-b-2 border-[#FFCC00] bg-zinc-50';
-        tabIn.className = 'w-1/2 py-3 text-sm font-medium text-zinc-500 hover:text-black';
+        tabReg.className = 'w-1/2 py-3 text-sm font-bold border-b-2 border-[#6D8196] bg-[#F4F4F0] text-[#4A4A4A]';
+        tabIn.className = 'w-1/2 py-3 text-sm font-medium text-[#737373] hover:text-[#4A4A4A]';
         btn.textContent = 'Account aanmaken';
         vergetenLink.classList.add('hidden');
       }

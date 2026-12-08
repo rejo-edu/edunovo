@@ -3,24 +3,24 @@
    ========================================================= */
 :root {
   --edunovo-green: var(--color-primary-accent);
-  --edunovo-green-dark: #3243D1;
-  --edunovo-green-soft: var(--color-accent-soft);
+  --edunovo-green-dark: var(--color-accent-hover);
+  --edunovo-green-soft: var(--color-bg-subtle);
   --edunovo-teal: var(--color-primary-accent);
-  --edunovo-teal-dark: #2C3BB8;
-  --edunovo-teal-soft: var(--color-accent-soft);
+  --edunovo-teal-dark: var(--color-accent-hover);
+  --edunovo-teal-soft: var(--color-bg-subtle);
   --edunovo-navy: var(--color-primary-dark);
-  --edunovo-navy-deep: #020C24;
-  --edunovo-amber: #F59E0B;
-  --edunovo-amber-soft: #FEF3C7;
+  --edunovo-navy-deep: #3A3A3A;
+  --edunovo-amber: var(--color-status-warning);
+  --edunovo-amber-soft: #F7F1E3;
   --bg-main: var(--color-bg-page);
   --bg-card: var(--color-bg-card);
   --text-main: var(--color-text-main);
   --text-muted: var(--color-text-muted);
   --border-color: var(--color-border);
-  --shadow-sm: 0 2px 8px rgba(4, 21, 59, 0.05);
-  --shadow-md: 0 10px 25px rgba(4, 21, 59, 0.09);
-  --radius-lg: 18px;
-  --radius-md: 12px;
+  --shadow-sm: 0 2px 8px rgba(74, 74, 74, 0.06);
+  --shadow-md: 0 10px 25px rgba(74, 74, 74, 0.10);
+  --radius-lg: 16px;
+  --radius-md: var(--radius-card);
 }
 
 * {
@@ -49,7 +49,7 @@ h1, h2, h3, h4 {
 .lock-overlay {
   position: fixed;
   inset: 0;
-  background: linear-gradient(135deg, var(--edunovo-navy-deep) 0%, var(--edunovo-navy) 55%, #1E4D5C 100%);
+  background: linear-gradient(135deg, var(--edunovo-navy-deep) 0%, var(--edunovo-navy) 60%, var(--color-primary-accent) 100%);
   z-index: 100;
   display: flex;
   align-items: center;
@@ -100,7 +100,7 @@ h1, h2, h3, h4 {
   gap: 0.4rem;
   background: var(--edunovo-green-soft);
   color: var(--edunovo-navy);
-  border: 1px solid rgba(140, 198, 63, 0.45);
+  border: 1px solid var(--border-color);
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.3rem 0.75rem;
@@ -279,9 +279,9 @@ h1, h2, h3, h4 {
 }
 
 .status-pill {
-  background: rgba(66, 84, 232, 0.24);
-  border: 1px solid rgba(238, 241, 253, 0.35);
-  color: #EEF1FD;
+  background: rgba(109, 129, 150, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #FFFFFF;
   font-size: 0.75rem;
   font-weight: 700;
   padding: 0.35rem 0.8rem;
@@ -507,11 +507,11 @@ h1, h2, h3, h4 {
 .class-chip {
   font-size: 0.7rem;
   font-weight: 700;
-  background: #F1F5F9;
+  background: var(--color-bg-subtle);
   color: var(--edunovo-navy);
   padding: 0.22rem 0.55rem;
   border-radius: 6px;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--border-color);
 }
 
 .tools-grid {
@@ -571,7 +571,7 @@ h1, h2, h3, h4 {
 .todo-badge {
   background: var(--edunovo-green-soft);
   color: var(--edunovo-navy);
-  border: 1px solid rgba(140, 198, 63, 0.45);
+  border: 1px solid var(--border-color);
   font-size: 0.72rem;
   font-weight: 800;
   padding: 0.25rem 0.65rem;
@@ -644,7 +644,7 @@ h1, h2, h3, h4 {
 }
 
 .todo-item.done {
-  background: #F8FAFC;
+  background: var(--color-bg-subtle);
   opacity: 0.75;
 }
 
@@ -1009,7 +1009,7 @@ h1, h2, h3, h4 {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-  background: #F8FAFC;
+  background: var(--color-bg-subtle);
 }
 
 .btn-secondary {

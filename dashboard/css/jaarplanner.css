@@ -3,10 +3,10 @@
    ========================================================= */
 :root {
   --np-yellow: var(--color-primary-accent);
-  --np-yellow-hover: #3243D1;
-  --np-yellow-soft: var(--color-accent-soft);
+  --np-yellow-hover: var(--color-accent-hover);
+  --np-yellow-soft: var(--color-bg-subtle);
   --np-black: var(--color-primary-dark);
-  --np-dark: #0A2156;
+  --np-dark: #3A3A3A;
   --edunovo-green: var(--color-primary-accent);
   --edunovo-teal: var(--color-primary-accent);
   --bg-page: var(--color-bg-page);
@@ -14,10 +14,10 @@
   --text-main: var(--color-text-main);
   --text-muted: var(--color-text-muted);
   --border-color: var(--color-border);
-  --radius-lg: 16px;
-  --radius-md: 10px;
-  --shadow-sm: 0 2px 6px rgba(4, 21, 59, 0.05);
-  --shadow-md: 0 10px 25px rgba(4, 21, 59, 0.12);
+  --radius-lg: var(--radius-card);
+  --radius-md: var(--radius-control);
+  --shadow-sm: 0 2px 6px rgba(74, 74, 74, 0.06);
+  --shadow-md: 0 10px 25px rgba(74, 74, 74, 0.12);
   --topbar-height: 74px;
 }
 
@@ -87,7 +87,7 @@ h1, h2, h3, h4 {
   font-size: 0.82rem;
   padding: 0.52rem 0.9rem;
   border-radius: var(--radius-md);
-  box-shadow: 0 2px 8px rgba(66, 84, 232, 0.28);
+  box-shadow: 0 2px 8px rgba(74, 74, 74, 0.18);
   transition: transform 0.12s ease, background 0.15s ease;
 }
 
@@ -113,9 +113,9 @@ h1, h2, h3, h4 {
 }
 
 .badge-location {
-  background: rgba(66, 84, 232, 0.24);
-  color: #EEF1FD;
-  border: 1px solid rgba(238, 241, 253, 0.35);
+  background: rgba(109, 129, 150, 0.25);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.3);
   font-size: 0.7rem;
   font-weight: 700;
   padding: 0.15rem 0.55rem;

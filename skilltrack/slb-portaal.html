@@ -3,84 +3,86 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SkillTrack - SLB Portaal & Beheer | Noorderpoort</title>
+  <title>SkillTrack - SLB Portaal & Beheer | Edunovo</title>
+  <link rel="stylesheet" href="../dashboard/css/edunovo-theme.css">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    body { background-color: #f4f4f5; font-family: system-ui, -apple-system, sans-serif; }
+    body { background-color: var(--color-bg-page); color: var(--color-text-main); font-family: var(--font-body); }
+    h1, h2, h3 { font-family: var(--font-heading); }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between text-zinc-900">
+<body class="min-h-screen flex flex-col justify-between text-[#4A4A4A]">
 
   <!-- Bovenbalk -->
-  <header class="bg-black text-white py-4 px-6 border-b-4 border-[#FFCC00] flex flex-wrap justify-between items-center gap-4">
+  <header class="bg-[#4A4A4A] text-white py-4 px-6 border-b-4 border-[#6D8196] flex flex-wrap justify-between items-center gap-4">
     <div class="flex items-center gap-3">
-      <div class="bg-white px-3 py-1 rounded font-bold text-black tracking-tight text-lg">
-        Noorderp<span class="text-[#FFCC00]">oo</span>rt
+      <div class="bg-white px-3 py-1 rounded-lg font-bold text-[#4A4A4A] tracking-tight text-lg border border-[#CBCBCB]">
+        Edun<span class="text-[#6D8196]">ovo</span>
       </div>
-      <span class="bg-zinc-800 text-[#FFCC00] border border-[#FFCC00]/40 text-xs font-bold px-2.5 py-1 rounded uppercase">SLB Portaal</span>
+      <span class="bg-[#6D8196]/30 text-white border border-white/25 text-xs font-bold px-2.5 py-1 rounded uppercase">SLB Portaal</span>
     </div>
     
     <div class="flex flex-wrap items-center gap-2.5">
-      <span id="docentNaamLabel" class="text-sm text-zinc-300 hidden md:inline mr-1"></span>
+      <span id="docentNaamLabel" class="text-sm text-gray-200 hidden md:inline mr-1"></span>
       
       <!-- Alleen zichtbaar voor Super Admin -->
-      <select id="superAdminEnvSwitch" onchange="if(this.value) window.location.href=this.value" class="hidden text-xs bg-zinc-800 hover:bg-zinc-700 text-[#FFCC00] border border-[#FFCC00]/50 px-3 py-2 rounded font-bold transition cursor-pointer">
+      <select id="superAdminEnvSwitch" onchange="if(this.value) window.location.href=this.value" class="hidden text-xs bg-[#3A3A3A] hover:bg-[#586A7D] text-white border border-[#6D8196] px-3 py-2 rounded-lg font-bold transition cursor-pointer">
         <option value="slb-portaal.html" selected>Weergave: SLB Portaal</option>
         <option value="ST-OHD-4.html">Student: Ondernemer Handel (ST-OHD-4)</option>
         <option value="ST-VSO-26.html">Student: Vakspecialist (ST-VSO-26)</option>
       </select>
-      <button id="adminToggleBtn" onclick="wisselWeergave()" class="hidden text-xs bg-[#FFCC00] hover:bg-yellow-400 text-black px-3.5 py-2 rounded font-extrabold transition">
+      <button id="adminToggleBtn" onclick="wisselWeergave()" class="hidden text-xs bg-[#6D8196] hover:bg-[#586A7D] text-white px-3.5 py-2 rounded-lg font-extrabold transition">
         Super Admin
       </button>
 
-      <a href="../dashboard/" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-2 rounded font-medium transition">
+      <a href="../dashboard/" class="text-xs bg-white/10 hover:bg-white/20 text-white px-3 py-2 rounded-lg font-medium transition">
         ← Edunovo Portaal
       </a>
-      <button onclick="uitloggen()" class="text-xs bg-zinc-800 hover:bg-red-900 text-white px-3 py-2 rounded font-medium transition">
+      <button onclick="uitloggen()" class="text-xs bg-white/10 hover:bg-[#A64B4B] text-white px-3 py-2 rounded-lg font-medium transition">
         Uitloggen
       </button>
     </div>
   </header>
 
   <!-- Meldingenbalk -->
-  <div id="meldingBox" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded shadow-xl text-sm font-bold z-50 text-center"></div>
+  <div id="meldingBox" class="hidden fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded-lg shadow-xl text-sm font-bold z-50 text-center"></div>
 
   <!-- HOOFDWEERGAVE 1: SLB OVERZICHT VOOR DOCENTEN -->
   <main id="slbWeergave" class="flex-grow max-w-6xl w-full mx-auto p-6 space-y-6">
 
     <!-- Actie-melding bovenaan zodra er ingeleverde opdrachten klaarstaan -->
-    <div id="actieBanner" class="hidden bg-orange-50 border-2 border-orange-500 rounded-lg p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+    <div id="actieBanner" class="hidden bg-[#F7F1E3] border-2 border-[#B58938] rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
       <div class="flex items-center gap-3">
-        <span class="bg-orange-500 text-white text-xs font-extrabold px-2.5 py-1 rounded uppercase">Actie docent</span>
-        <p id="actieBannerTekst" class="text-sm font-bold text-orange-950"></p>
+        <span class="bg-[#B58938] text-white text-xs font-extrabold px-2.5 py-1 rounded uppercase">Actie docent</span>
+        <p id="actieBannerTekst" class="text-sm font-bold text-[#4A4A4A]"></p>
       </div>
-      <button onclick="zetFilterOpIngeleverd()" class="bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold px-3.5 py-2 rounded transition">
+      <button onclick="zetFilterOpIngeleverd()" class="bg-[#B58938] hover:opacity-90 text-white text-xs font-bold px-3.5 py-2 rounded-lg transition">
         Toon alleen ingeleverd werk
       </button>
     </div>
 
-    <div class="bg-white p-6 rounded-lg shadow-sm border border-zinc-200 space-y-4">
+    <div class="bg-white p-6 rounded-xl shadow-sm border border-[#CBCBCB] space-y-4">
       <div class="flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h1 class="text-2xl font-bold">Voortgang SLB-studenten</h1>
-          <p class="text-sm text-zinc-600">Bekijk de actuele status, ingeleverde opdrachten en notities van je studenten.</p>
+          <h1 class="text-2xl font-bold text-[#4A4A4A]">Voortgang SLB-studenten</h1>
+          <p class="text-sm text-[#737373]">Bekijk de actuele status, ingeleverde opdrachten en notities van je studenten.</p>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="exporteerCsv()" class="bg-zinc-100 hover:bg-zinc-200 text-black border border-zinc-300 text-xs font-bold px-3.5 py-2 rounded transition">
+          <button onclick="exporteerCsv()" class="bg-[#F4F4F0] hover:bg-gray-200 text-[#4A4A4A] border border-[#CBCBCB] text-xs font-bold px-3.5 py-2 rounded-lg transition">
             Exporteer naar Excel (CSV)
           </button>
-          <button onclick="laadGegevens()" class="bg-black hover:bg-zinc-800 text-[#FFCC00] text-xs font-bold px-4 py-2 rounded transition">
+          <button onclick="laadGegevens()" class="bg-[#6D8196] hover:bg-[#586A7D] text-white text-xs font-bold px-4 py-2 rounded-lg transition">
             Ververs overzicht
           </button>
         </div>
       </div>
 
       <!-- Filterbalk -->
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-zinc-100">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 pt-3 border-t border-[#CBCBCB]">
         <div>
-          <label class="block text-xs font-bold uppercase text-zinc-500 mb-1">SLB'er</label>
-          <select id="filterSlb" onchange="filterStudenten()" class="w-full px-3 py-2 border border-zinc-300 rounded text-sm bg-white focus:outline-none focus:border-black">
+          <label class="block text-xs font-bold uppercase text-[#737373] mb-1">SLB'er</label>
+          <select id="filterSlb" onchange="filterStudenten()" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white focus:outline-none focus:border-[#6D8196]">
             <option value="ALLE">Alle SLB'ers (Team BOS7)</option>
             <option value="René de Jonge">René de Jonge</option>
             <option value="Jos Zuidema">Jos Zuidema</option>
@@ -89,8 +91,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase text-zinc-500 mb-1">Opleiding</label>
-          <select id="filterOpleiding" onchange="filterStudenten()" class="w-full px-3 py-2 border border-zinc-300 rounded text-sm bg-white focus:outline-none focus:border-black">
+          <label class="block text-xs font-bold uppercase text-[#737373] mb-1">Opleiding</label>
+          <select id="filterOpleiding" onchange="filterStudenten()" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white focus:outline-none focus:border-[#6D8196]">
             <option value="ALLE">Alle opleidingen</option>
             <option value="vakspecialist">Vakspecialist Ondernemer (25997)</option>
             <option value="handel">Ondernemer Handel en Dienstverlening (27121)</option>
@@ -98,26 +100,26 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase text-zinc-500 mb-1">Statusfilter</label>
-          <select id="filterStatus" onchange="filterStudenten()" class="w-full px-3 py-2 border border-zinc-300 rounded text-sm bg-white focus:outline-none focus:border-black">
+          <label class="block text-xs font-bold uppercase text-[#737373] mb-1">Statusfilter</label>
+          <select id="filterStatus" onchange="filterStudenten()" class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white focus:outline-none focus:border-[#6D8196]">
             <option value="ALLE">Alle studenten</option>
             <option value="INGELEVERD">Met ingeleverd werk (actie)</option>
           </select>
         </div>
 
         <div>
-          <label class="block text-xs font-bold uppercase text-zinc-500 mb-1">Zoek op naam</label>
-          <input type="text" id="filterZoek" oninput="filterStudenten()" placeholder="Typ naam van student..." class="w-full px-3 py-2 border border-zinc-300 rounded text-sm focus:outline-none focus:border-black">
+          <label class="block text-xs font-bold uppercase text-[#737373] mb-1">Zoek op naam</label>
+          <input type="text" id="filterZoek" oninput="filterStudenten()" placeholder="Typ naam van student..." class="w-full px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm focus:outline-none focus:border-[#6D8196]">
         </div>
       </div>
     </div>
 
     <!-- Studententabel -->
-    <div class="bg-white rounded-lg shadow-sm border border-zinc-200 overflow-hidden">
+    <div class="bg-white rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-zinc-900 text-white text-xs uppercase">
+            <tr class="bg-[#4A4A4A] text-white text-xs uppercase">
               <th class="py-3.5 px-4 font-semibold">Student</th>
               <th class="py-3.5 px-4 font-semibold">Opleiding</th>
               <th class="py-3.5 px-4 font-semibold">SLB'er</th>
@@ -126,9 +128,9 @@
               <th class="py-3.5 px-4 font-semibold text-right">Actie</th>
             </tr>
           </thead>
-          <tbody id="studentenTabelBody" class="divide-y divide-zinc-200 text-sm">
+          <tbody id="studentenTabelBody" class="divide-y divide-[#CBCBCB] text-sm">
             <tr>
-              <td colspan="6" class="py-8 text-center text-zinc-500">Gegevens ophalen uit database...</td>
+              <td colspan="6" class="py-8 text-center text-[#737373]">Gegevens ophalen uit database...</td>
             </tr>
           </tbody>
         </table>
@@ -141,28 +143,28 @@
     
     <!-- Statistieken balk -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <div class="bg-white p-5 rounded-lg shadow-sm border border-zinc-200">
-        <span class="text-xs font-bold uppercase text-zinc-500">Totaal aantal studenten</span>
-        <div id="statStudenten" class="text-3xl font-extrabold mt-1">0</div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-[#CBCBCB]">
+        <span class="text-xs font-bold uppercase text-[#737373]">Totaal aantal studenten</span>
+        <div id="statStudenten" class="text-3xl font-extrabold mt-1 text-[#4A4A4A]">0</div>
       </div>
-      <div class="bg-white p-5 rounded-lg shadow-sm border border-zinc-200">
-        <span class="text-xs font-bold uppercase text-zinc-500">Geregistreerde docenten</span>
-        <div id="statDocenten" class="text-3xl font-extrabold mt-1">0</div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-[#CBCBCB]">
+        <span class="text-xs font-bold uppercase text-[#737373]">Geregistreerde docenten</span>
+        <div id="statDocenten" class="text-3xl font-extrabold mt-1 text-[#4A4A4A]">0</div>
       </div>
-      <div class="bg-white p-5 rounded-lg shadow-sm border border-zinc-200">
-        <span class="text-xs font-bold uppercase text-zinc-500">Actieve opleidingen</span>
-        <div id="statOpleidingen" class="text-3xl font-extrabold mt-1">0</div>
+      <div class="bg-white p-5 rounded-xl shadow-sm border border-[#CBCBCB]">
+        <span class="text-xs font-bold uppercase text-[#737373]">Actieve opleidingen</span>
+        <div id="statOpleidingen" class="text-3xl font-extrabold mt-1 text-[#4A4A4A]">0</div>
       </div>
     </div>
 
     <!-- Gebruikersbeheer -->
-    <div class="bg-white rounded-lg shadow-sm border border-zinc-200 overflow-hidden">
-      <div class="bg-black text-white p-5 flex flex-wrap justify-between items-center gap-4">
+    <div class="bg-white rounded-xl shadow-sm border border-[#CBCBCB] overflow-hidden">
+      <div class="bg-[#4A4A4A] text-white p-5 flex flex-wrap justify-between items-center gap-4">
         <div>
-          <h2 class="text-lg font-bold text-[#FFCC00]">Gebruikersbeheer (Studenten & Docenten)</h2>
-          <p class="text-xs text-zinc-300 mt-0.5">Wijzig rollen, koppel een andere SLB'er, reset voortgang of verwijder oude testaccounts.</p>
+          <h2 class="text-lg font-bold text-white">Gebruikersbeheer (Studenten)</h2>
+          <p class="text-xs text-gray-200 mt-0.5">Koppel een andere opleiding of SLB'er, reset voortgang of verwijder oude testaccounts.</p>
         </div>
-        <button onclick="exporteerCsv()" class="bg-[#FFCC00] hover:bg-yellow-400 text-black text-xs font-extrabold px-4 py-2 rounded transition">
+        <button onclick="exporteerCsv()" class="bg-[#6D8196] hover:bg-[#586A7D] text-white text-xs font-extrabold px-4 py-2 rounded-lg transition">
           Download volledige CSV
         </button>
       </div>
@@ -170,7 +172,7 @@
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-zinc-100 text-zinc-700 text-xs uppercase border-b border-zinc-200">
+            <tr class="bg-[#F4F4F0] text-[#4A4A4A] text-xs uppercase border-b border-[#CBCBCB]">
               <th class="py-3 px-4 font-bold">Naam</th>
               <th class="py-3 px-4 font-bold">Rol</th>
               <th class="py-3 px-4 font-bold">Opleiding</th>
@@ -178,30 +180,30 @@
               <th class="py-3 px-4 font-bold text-right">Beheeracties</th>
             </tr>
           </thead>
-          <tbody id="adminGebruikersBody" class="divide-y divide-zinc-200 text-sm"></tbody>
+          <tbody id="adminGebruikersBody" class="divide-y divide-[#CBCBCB] text-sm"></tbody>
         </table>
       </div>
     </div>
 
     <!-- Opleidingenbeheer -->
-    <div class="bg-white rounded-lg shadow-sm border border-zinc-200 p-6 space-y-4">
+    <div class="bg-white rounded-xl shadow-sm border border-[#CBCBCB] p-6 space-y-4">
       <div>
-        <h2 class="text-lg font-bold">Opleidingen in database</h2>
-        <p class="text-xs text-zinc-500">Voeg hier nieuwe opleidingen toe voor team BOS7 of andere teams binnen Noorderpoort.</p>
+        <h2 class="text-lg font-bold text-[#4A4A4A]">Opleidingen in database</h2>
+        <p class="text-xs text-[#737373]">Voeg hier nieuwe opleidingen toe voor team BOS7 of andere teams binnen Noorderpoort.</p>
       </div>
 
-      <form onsubmit="voegOpleidingToe(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-zinc-50 p-4 rounded border border-zinc-200">
-        <input type="text" id="nieuweOplId" required placeholder="Korte code (bijv. logistiek)" class="px-3 py-2 border border-zinc-300 rounded text-sm bg-white">
-        <input type="text" id="nieuweOplNaam" required placeholder="Naam opleiding" class="px-3 py-2 border border-zinc-300 rounded text-sm bg-white sm:col-span-2">
+      <form onsubmit="voegOpleidingToe(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-3 bg-[#F4F4F0] p-4 rounded-xl border border-[#CBCBCB]">
+        <input type="text" id="nieuweOplId" required placeholder="Korte code (bijv. logistiek)" class="px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white">
+        <input type="text" id="nieuweOplNaam" required placeholder="Naam opleiding" class="px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white sm:col-span-2">
         <div class="flex gap-2">
-          <input type="text" id="nieuweOplCrebo" required placeholder="CREBO" class="w-24 px-3 py-2 border border-zinc-300 rounded text-sm bg-white">
-          <button type="submit" class="flex-grow bg-black hover:bg-zinc-800 text-[#FFCC00] text-xs font-bold px-4 py-2 rounded transition">
+          <input type="text" id="nieuweOplCrebo" required placeholder="CREBO" class="w-24 px-3 py-2 border border-[#CBCBCB] rounded-lg text-sm bg-white">
+          <button type="submit" class="flex-grow bg-[#6D8196] hover:bg-[#586A7D] text-white text-xs font-bold px-4 py-2 rounded-lg transition">
             Toevoegen
           </button>
         </div>
       </form>
 
-      <div id="adminOpleidingenLijst" class="divide-y divide-zinc-200 border border-zinc-200 rounded"></div>
+      <div id="adminOpleidingenLijst" class="divide-y divide-[#CBCBCB] border border-[#CBCBCB] rounded-xl"></div>
     </div>
 
   </main>
@@ -210,23 +212,23 @@
   <div id="detailModal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex justify-end">
     <div class="bg-white w-full max-w-xl h-full overflow-y-auto p-6 shadow-2xl flex flex-col justify-between">
       <div class="space-y-6">
-        <div class="flex justify-between items-start border-b border-zinc-200 pb-4">
+        <div class="flex justify-between items-start border-b border-[#CBCBCB] pb-4">
           <div>
-            <span id="modalOpleiding" class="text-xs font-bold uppercase bg-[#FFCC00] text-black px-2 py-0.5 rounded"></span>
-            <h2 id="modalStudentNaam" class="text-2xl font-bold mt-2"></h2>
-            <p id="modalSlbNaam" class="text-sm text-zinc-500"></p>
+            <span id="modalOpleiding" class="text-xs font-bold uppercase text-[#4A4A4A] inline-block"></span>
+            <h2 id="modalStudentNaam" class="text-2xl font-bold mt-2 text-[#4A4A4A]"></h2>
+            <p id="modalSlbNaam" class="text-sm text-[#737373]"></p>
           </div>
-          <button onclick="sluitModal()" class="text-zinc-400 hover:text-black text-2xl font-bold leading-none">&times;</button>
+          <button onclick="sluitModal()" class="text-[#737373] hover:text-[#4A4A4A] text-2xl font-bold leading-none">&times;</button>
         </div>
 
         <div>
-          <h3 class="font-bold text-base mb-3">Ingeleverde en behaalde onderdelen</h3>
+          <h3 class="font-bold text-base mb-3 text-[#4A4A4A]">Ingeleverde en behaalde onderdelen</h3>
           <div id="modalOnderdelenLijst" class="space-y-3"></div>
         </div>
       </div>
 
-      <div class="pt-6 border-t border-zinc-200 mt-6 flex justify-end">
-        <button onclick="sluitModal()" class="bg-black text-white px-5 py-2 rounded text-sm font-bold hover:bg-zinc-800">
+      <div class="pt-6 border-t border-[#CBCBCB] mt-6 flex justify-end">
+        <button onclick="sluitModal()" class="bg-[#6D8196] hover:bg-[#586A7D] text-white px-5 py-2 rounded-lg text-sm font-bold">
           Sluiten
         </button>
       </div>
@@ -234,13 +236,13 @@
   </div>
 
   <!-- Voettekst -->
-  <footer class="bg-white border-t border-zinc-200 py-4 px-6 mt-8">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+  <footer class="bg-white border-t border-[#CBCBCB] py-4 px-6 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#737373]">
       <div class="flex items-center gap-2">
-        <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-5 w-auto">
+        <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-5 w-auto rounded">
         <span>SkillTrack • Voortgangsregistratie binnen Noorderpoort</span>
       </div>
-      <div class="font-semibold text-zinc-600">Ontworpen en ontwikkeld door <span class="text-black font-bold">rejo-edu</span></div>
+      <div class="font-semibold text-[#4A4A4A]">Ontworpen en ontwikkeld door <span class="font-bold">rejo-edu</span></div>
     </div>
   </footer>
 
@@ -271,7 +273,7 @@
         <div class="bg-white p-8 rounded-lg shadow-sm border border-zinc-200 max-w-lg mx-auto text-center space-y-4 mt-8">
           <h1 class="text-xl font-bold text-black">${escapeHtml(titel)}</h1>
           <p class="text-sm text-zinc-600">${escapeHtml(bericht)}</p>
-          <a href="../dashboard/" class="inline-block bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold text-sm px-5 py-2.5 rounded transition">
+          <a href="../dashboard/" class="inline-block bg-[#6D8196] hover:bg-[#586A7D] text-white font-bold text-sm px-5 py-2.5 rounded-lg transition">
             Terug naar Edunovo Portaal
           </a>
         </div>
@@ -340,7 +342,7 @@
     function toonMelding(tekst, isFout = false) {
       const box = document.getElementById('meldingBox');
       box.textContent = tekst;
-      box.className = `fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded shadow-xl text-sm font-bold z-50 text-center ${isFout ? 'bg-red-600 text-white' : 'bg-black text-[#FFCC00] border border-[#FFCC00]'}`;
+      box.className = `fixed top-20 left-1/2 transform -translate-x-1/2 max-w-md w-full p-4 rounded-lg shadow-xl text-sm font-bold z-50 text-center ${isFout ? 'bg-[#A64B4B] text-white' : 'bg-[#4A4A4A] text-white border border-[#6D8196]'}`;
       box.classList.remove('hidden');
       setTimeout(() => box.classList.add('hidden'), 3500);
     }
@@ -480,15 +482,15 @@
             <td class="py-4 px-4 text-zinc-600">${escapeHtml(student.slb_docent || '-')}</td>
             <td class="py-4 px-4">
               <div class="flex items-center gap-3">
-                <div class="w-28 bg-zinc-200 rounded-full h-2.5 overflow-hidden">
-                  <div class="bg-[#FFCC00] h-2.5 rounded-full" style="width: ${percentage}%"></div>
+                <div class="w-28 bg-[#F4F4F0] border border-[#CBCBCB] rounded-full h-2.5 overflow-hidden">
+                  <div class="bg-[#6D8196] h-2.5 rounded-full" style="width: ${percentage}%"></div>
                 </div>
-                <span class="text-xs font-bold">${behaaldAantal}/${totaalVoorOpleiding} (${percentage}%)</span>
+                <span class="text-xs font-bold text-[#4A4A4A]">${behaaldAantal}/${totaalVoorOpleiding} (${percentage}%)</span>
               </div>
             </td>
-            <td class="py-4 px-4 text-zinc-500 text-xs">${laatsteDatum}</td>
+            <td class="py-4 px-4 text-[#737373] text-xs">${laatsteDatum}</td>
             <td class="py-4 px-4 text-right">
-              <button onclick="openStudentDetails('${student.id}')" class="bg-black hover:bg-zinc-800 text-white text-xs font-bold px-3 py-1.5 rounded transition">
+              <button onclick="openStudentDetails('${student.id}')" class="bg-[#6D8196] hover:bg-[#586A7D] text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">
                 Details bekijken
               </button>
             </td>
@@ -509,7 +511,7 @@
           <tr class="hover:bg-zinc-50">
             <td class="py-3 px-4 font-bold">
               ${escapeHtml(gebruiker.naam)}
-              ${isIkZelf ? '<span class="ml-2 text-[10px] bg-[#FFCC00] text-black px-1.5 py-0.5 rounded uppercase">Jij</span>' : ''}
+              ${isIkZelf ? '<span class="ml-2 text-[10px] bg-[#6D8196] text-white px-1.5 py-0.5 rounded uppercase">Jij</span>' : ''}
             </td>
             <td class="py-3 px-4">
               <span class="text-xs font-semibold text-zinc-600">Student</span>
@@ -652,7 +654,7 @@ function openStudentDetails(studentId) {
 
       document.getElementById('modalStudentNaam').textContent = student.naam;
       document.getElementById('modalOpleiding').innerHTML = `
-        <select onchange="wijzigGebruikerVeld('${student.id}', 'opleiding', this.value)" class="bg-[#FFCC00] text-black text-xs font-bold uppercase px-2 py-1 rounded border border-black/20 cursor-pointer">
+        <select onchange="wijzigGebruikerVeld('${student.id}', 'opleiding', this.value)" class="bg-[#6D8196] text-white text-xs font-bold uppercase px-2.5 py-1 rounded-lg border border-[#586A7D] cursor-pointer">
           <option value="vakspecialist" ${student.opleiding === 'vakspecialist' ? 'selected' : ''}>Vakspecialist Ondernemer (25997)</option>
           <option value="handel" ${student.opleiding === 'handel' ? 'selected' : ''}>Ondernemer Handel (27121)</option>
         </select>
@@ -666,18 +668,18 @@ function openStudentDetails(studentId) {
         lijstEl.innerHTML = items.map(item => {
           const st = getItemStatus(item);
           const isIngeleverd = st === 'ingeleverd';
-          const kaartKleur = isIngeleverd ? 'border-orange-300 bg-orange-50' : 'border-green-200 bg-green-50';
-          const badgeKleur = isIngeleverd ? 'bg-orange-500 text-white' : 'bg-green-600 text-white';
+          const kaartKleur = isIngeleverd ? 'border-[#B58938] bg-[#F7F1E3]' : 'border-[#4E7A65]/40 bg-[#EFF5F2]';
+          const badgeKleur = isIngeleverd ? 'bg-[#B58938] text-white' : 'bg-[#4E7A65] text-white';
           const badgeTekst = isIngeleverd ? 'Ingeleverd (actie docent)' : 'Behaald';
           const itsLink = (item.itslearning_url || '').trim();
 
           return `
-            <div class="p-3 rounded border ${kaartKleur}">
+            <div class="p-3 rounded-lg border ${kaartKleur}">
               <div class="flex flex-wrap justify-between items-center gap-2">
-                <span class="font-bold text-sm">${escapeHtml(item.onderdeel_id)}</span>
+                <span class="font-bold text-sm text-[#4A4A4A]">${escapeHtml(item.onderdeel_id)}</span>
                 <div class="flex items-center gap-2">
                   ${itsLink ? `
-                    <a href="${escapeHtml(itsLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-black text-[#FFCC00] hover:bg-zinc-800 px-2.5 py-0.5 rounded transition">
+                    <a href="${escapeHtml(itsLink)}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold bg-[#6D8196] text-white hover:bg-[#586A7D] px-2.5 py-0.5 rounded transition">
                       Open in Itslearning
                     </a>
                   ` : ''}

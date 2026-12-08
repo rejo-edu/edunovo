@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>De Ondernemersroute Vakspecialist Ondernemer</title>
+    <!-- Centrale Edunovo Ink Wash huisstijl -->
+    <link rel="stylesheet" href="../dashboard/css/edunovo-theme.css">
     <!-- Tailwind CSS voor moderne styling en responsive design -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts Inter voor zakelijke en heldere typografie -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Phosphor Icons voor zakelijke iconen -->
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script>
@@ -16,19 +16,20 @@
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        heading: ['Plus Jakarta Sans', 'sans-serif'],
                     },
                     colors: {
                         np: {
-                            black: '#111111',
-                            dark: '#1A1A1A',
-                            yellow: '#FFCC00',
-                            yellowHover: '#E6B800',
-                            gray: '#F4F4F4',
-                            green: '#16A34A',
-                            teams: '#4B53BC',
-                            teamsHover: '#3D449E',
-                            its: '#FF6B00',
-                            itsHover: '#E05E00'
+                            black: '#4A4A4A',
+                            dark: '#3A3A3A',
+                            yellow: '#6D8196',
+                            yellowHover: '#586A7D',
+                            gray: '#FFFFE3',
+                            green: '#4E7A65',
+                            teams: '#6D8196',
+                            teamsHover: '#586A7D',
+                            its: '#B58938',
+                            itsHover: '#96702B'
                         }
                     }
                 }
@@ -37,8 +38,18 @@
     </script>
     <style>
         body {
-            background-color: #F4F4F4;
-            color: #111111;
+            background-color: var(--color-bg-page);
+            color: var(--color-text-main);
+            font-family: var(--font-body);
+        }
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+        }
+        .bg-np-yellow {
+            color: #FFFFFF !important;
+        }
+        .bg-np-black .text-np-yellow {
+            color: #E5E7EB !important;
         }
         /* Verbindingslijn tussen de stappen op de hoofdroute */
         .route-line {
@@ -51,7 +62,7 @@
             bottom: 24px;
             left: 23px;
             width: 3px;
-            background-color: #E5E7EB;
+            background-color: var(--color-border);
             z-index: 0;
         }
         /* Print instellingen voor voortgangsgesprekken */
