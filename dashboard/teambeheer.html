@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="css/edunovo-theme.css">
   <link rel="stylesheet" href="css/style.css">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
     .tb-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
     .tb-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.85rem 1rem; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-bg-subtle); }
@@ -161,13 +162,31 @@
         </form>
 
         <details style="margin-top:0.85rem; padding:0.75rem 1rem; border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-bg-subtle);">
-          <summary style="cursor:pointer; font-weight:700; font-size:0.86rem;">Snelle import vanuit Excel / CSV</summary>
-          <p style="font-size:0.8rem; color:var(--color-text-muted); margin:0.45rem 0;">
-            Plak per regel: <code>Kerntaak; Vak; Titel opdracht; Omschrijving; Itslearning-link</code> (gescheiden door puntkomma <code>;</code>). Bestaande kerntaken worden automatisch hergebruikt en nieuwe vakken worden direct toegevoegd.
+          <summary style="cursor:pointer; font-weight:700; font-size:0.86rem;">Snelle import vanuit Excel (.xlsx) of CSV</summary>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin:0.65rem 0; padding:0.7rem; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:var(--radius-control);">
+            <div style="font-size:0.8rem; color:var(--color-text-muted);">
+              <strong>Stap 1:</strong> Download het voorbeeld-Excelbestand, vul de rijen in en sla op.
+            </div>
+            <button type="button" class="cal-btn" onclick="downloadExcelTemplate()">Download voorbeeld-Excel (.xlsx)</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.6rem; margin-bottom:0.75rem; padding:0.7rem; background:var(--color-bg-card); border:1px solid var(--color-border); border-radius:var(--radius-control);">
+            <div style="font-size:0.8rem; color:var(--color-text-muted);">
+              <strong>Stap 2:</strong> Kies het ingevulde bestand vanaf je computer (.xlsx of .csv):
+              <div style="margin-top:0.35rem;">
+                <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" style="font-size:0.8rem;">
+              </div>
+            </div>
+            <button type="button" class="btn-save" onclick="importExcelFile()">Bestand uploaden &amp; importeren</button>
+          </div>
+
+          <p style="font-size:0.78rem; color:var(--color-text-muted); margin:0.45rem 0;">
+            Of plak regels handmatig (gescheiden door <code>;</code>): <code>Kerntaak; Vak; Titel opdracht; Omschrijving; Itslearning-link</code>
           </p>
-          <textarea id="csv-import-input" rows="4" class="tb-textarea" style="width:100%;" placeholder="Kerntaak 1; Winkelpraktijk; Kassatraining; Oefen met afrekenen en retouren; https://noorderpoort.itslearning.com/..."></textarea>
+          <textarea id="csv-import-input" rows="3" class="tb-textarea" style="width:100%;" placeholder="Kerntaak 1; Winkelpraktijk; Kassatraining; Oefen met afrekenen en retouren; https://noorderpoort.itslearning.com/..."></textarea>
           <div style="margin-top:0.5rem; display:flex; justify-content:flex-end;">
-            <button type="button" class="btn-save" onclick="importLeerrouteCsv()">Regels importeren</button>
+            <button type="button" class="cal-btn" onclick="importLeerrouteCsv()">Geplakte regels importeren</button>
           </div>
         </details>
 

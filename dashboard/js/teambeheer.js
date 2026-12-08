@@ -459,13 +459,73 @@ async function deleteOnderdeel(id) {
   await loadLeerroute();
 }
 
+function downloadExcelTemplate() {
+  if (typeof XLSX === 'undefined') {
+    showToast('Excel-bibliotheek kon niet worden geladen');
+    return;
+  }
+  var rows = [
+    ['Kerntaak', 'Vak', 'Titel opdracht', 'Omschrijving', 'Itslearning-link'],
+    ['Kerntaak 1 • Oriëntatie', 'Praktijkvak', 'Kennismaking werkveld', 'Korte beschrijving van de opdracht voor de student.', 'https://noorderpoort.itslearning.com/'],
+    ['Kerntaak 1 • Oriëntatie', 'Nederlands', 'Sollicitatiebrief schrijven', 'Schrijf een nette brief passend bij de opleiding.', 'https://noorderpoort.itslearning.com/'],
+    ['Kerntaak 2 • Uitvoering', 'BPV', 'Stageplan opstellen', 'Maak samen met je praktijkopleider een stageplan.', 'https://noorderpoort.itslearning.com/']
+  ];
+  var ws = XLSX.utils.aoa_to_sheet(rows);
+  ws['!cols'] = [{ wch: 24 }, { wch: 18 }, { wch: 28 }, { wch: 45 }, { wch: 38 }];
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Leerroute');
+  XLSX.writeFile(wb, 'SkillTrack_Leerroute_Voorbeeld.xlsx');
+}
+
+async function importExcelFile() {
+  var fileInput = document.getElementById('excel-file-input');
+  var file = fileInput && fileInput.files ? fileInput.files[0] : null;
+  if (!file) {
+    showToast('Kies eerst een Excel- of CSV-bestand');
+    return;
+  }
+  if (typeof XLSX === 'undefined') {
+    showToast('Excel-bibliotheek kon niet worden geladen');
+    return;
+  }
+
+  var reader = new FileReader();
+  reader.onload = async function(ev) {
+    try {
+      var data = new Uint8Array(ev.target.result);
+      var wb = XLSX.read(data, { type: 'array' });
+      var firstSheet = wb.SheetNames[0];
+      if (!firstSheet) return;
+      var rawRows = XLSX.utils.sheet_to_json(wb.Sheets[firstSheet], { header: 1, defval: '' });
+      var imported = await importRowsToLeerroute(rawRows);
+      fileInput.value = '';
+      showToast(imported + ' opdrachten geïmporteerd uit bestand');
+      await loadTeamData();
+    } catch (err) {
+      showToast('Bestand kon niet worden gelezen');
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
 async function importLeerrouteCsv() {
-  var oplId = document.getElementById('tb-route-opl-select').value;
   var raw = (document.getElementById('csv-import-input').value || '').trim();
-  if (!oplId || !raw) return;
+  if (!raw) return;
 
   var lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
-  if (!lines.length) return;
+  var rows = lines.map(function(line) {
+    return line.split(';').map(function(c) { return c.trim(); });
+  });
+
+  var imported = await importRowsToLeerroute(rows);
+  document.getElementById('csv-import-input').value = '';
+  showToast(imported + ' opdrachten geïmporteerd');
+  await loadTeamData();
+}
+
+async function importRowsToLeerroute(rows) {
+  var oplId = document.getElementById('tb-route-opl-select').value;
+  if (!oplId || !Array.isArray(rows) || !rows.length) return 0;
 
   var existingPRes = await sbClient.from('leerroute_pijlers').select('id, badge, title').eq('opleiding_id', oplId);
   var pijlerMap = {};
@@ -479,15 +539,21 @@ async function importLeerrouteCsv() {
   var existingVakken = teamVakken.map(function(v) { return v.naam.toLowerCase(); });
   var count = 0;
 
-  for (var i = 0; i < lines.length; i++) {
-    var cols = lines[i].split(';').map(function(c) { return c.trim(); });
-    if (cols.length < 3) continue;
-    var kerntaak = cols[0];
-    var vak = cols[1] || 'Algemeen';
-    var titel = cols[2];
-    var omschrijving = cols[3] || '';
-    var link = cols[4] || '';
+  for (var i = 0; i < rows.length; i++) {
+    var cols = rows[i];
+    if (!Array.isArray(cols) || cols.length < 3) continue;
+
+    var kerntaak = String(cols[0] || '').trim();
+    var vak = String(cols[1] || '').trim() || 'Algemeen';
+    var titel = String(cols[2] || '').trim();
+    var omschrijving = String(cols[3] || '').trim();
+    var link = String(cols[4] || '').trim();
+
     if (!kerntaak || !titel) continue;
+    // Koprij overslaan
+    if (i === 0 && kerntaak.toLowerCase() === 'kerntaak' && titel.toLowerCase().indexOf('titel') !== -1) {
+      continue;
+    }
 
     if (existingVakken.indexOf(vak.toLowerCase()) === -1) {
       await sbClient.from('team_vakken').insert({ team_id: activeTeamId, naam: vak });
@@ -509,7 +575,7 @@ async function importLeerrouteCsv() {
     }
 
     var itemIns = await sbClient.from('leerroute_onderdelen').insert({
-      id: oplId + '_csv_' + Date.now() + '_' + i,
+      id: oplId + '_imp_' + Date.now() + '_' + i,
       pijler_id: pijlerId,
       team_id: activeTeamId,
       opleiding_id: oplId,
@@ -522,9 +588,7 @@ async function importLeerrouteCsv() {
     if (!itemIns.error) count++;
   }
 
-  document.getElementById('csv-import-input').value = '';
-  showToast(count + ' opdrachten geïmporteerd');
-  await loadTeamData();
+  return count;
 }
 
 initTeamBeheer();
