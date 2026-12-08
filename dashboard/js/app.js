@@ -32,7 +32,7 @@ function writeStore(key, val) {
 var STORAGE_KEY = 'rejo_edu_portal_v5';
 var defaultConfig = {
   planningUrl: 'jaarplanner.html',
-  skilltrackUrl: '../skilltrack/',
+  skilltrackUrl: '../skilltrack/slb-portaal.html',
   keuzedelenUrl: '../keuzedelenplatform/',
   tools: [
     { name: 'Noorderportal', url: 'https://www.noorderportal.nl/', color: '#8CC63F' },
@@ -63,6 +63,18 @@ function configStoreKey() {
   return currentUser && currentUser.id ? (STORAGE_KEY + '_' + currentUser.id) : STORAGE_KEY;
 }
 
+function normalizePortalUrls() {
+  if (!config.planningUrl || config.planningUrl === 'https://rejo-edu.github.io/jaarplanner.html') {
+    config.planningUrl = defaultConfig.planningUrl;
+  }
+  if (!config.skilltrackUrl || config.skilltrackUrl.indexOf('rejo-edu.github.io/skilltrack') !== -1 || config.skilltrackUrl === '../skilltrack/') {
+    config.skilltrackUrl = defaultConfig.skilltrackUrl;
+  }
+  if (!config.keuzedelenUrl || config.keuzedelenUrl === 'https://rejo-edu.github.io/' || config.keuzedelenUrl === 'https://rejo-edu.github.io') {
+    config.keuzedelenUrl = defaultConfig.keuzedelenUrl;
+  }
+}
+
 function loadConfig() {
   config = JSON.parse(JSON.stringify(defaultConfig));
   var raw = readStore(configStoreKey()) || readStore(STORAGE_KEY);
@@ -76,6 +88,7 @@ function loadConfig() {
       if (Array.isArray(parsed.quotes) && parsed.quotes.length) config.quotes = parsed.quotes;
     } catch (e) {}
   }
+  normalizePortalUrls();
 }
 
 async function loadPortalSettingsFromSupabase() {
@@ -93,6 +106,7 @@ async function loadPortalSettingsFromSupabase() {
       if (res.data.keuzedelen_url) config.keuzedelenUrl = res.data.keuzedelen_url;
       if (Array.isArray(res.data.tools) && res.data.tools.length) config.tools = res.data.tools;
       if (Array.isArray(res.data.quotes) && res.data.quotes.length) config.quotes = res.data.quotes;
+      normalizePortalUrls();
       writeStore(configStoreKey(), JSON.stringify(config));
     }
   } catch (e) {}
