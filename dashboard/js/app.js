@@ -807,6 +807,7 @@ async function openSettings() {
   if (keuzInp) keuzInp.value = config.keuzedelenUrl;
   draftTools = JSON.parse(JSON.stringify(config.tools));
   renderDraftTools();
+  renderDraftQuotes();
   document.getElementById('settings-modal').classList.remove('hidden');
 
   if (currentProfile && currentProfile.role === 'super_admin') {
@@ -1025,6 +1026,33 @@ function addToolFromSettings() {
   renderDraftTools();
 }
 
+function renderDraftQuotes() {
+  var wrap = document.getElementById('settings-quotes-container');
+  if (!wrap) return;
+  if (!config.quotes || !config.quotes.length) {
+    wrap.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted);">Nog geen spreuken ingesteld.</div>';
+    return;
+  }
+  wrap.innerHTML = config.quotes.map(function(q, i) {
+    return '<div class="tool-edit-row" style="align-items:center;">' +
+      '<div style="flex:1; font-size:0.8rem; color:var(--text-main); padding:0.35rem 0.5rem; background:var(--color-bg-subtle); border:1px solid var(--border-color); border-radius:var(--radius-control);">' +
+        esc(q.text) + (q.author ? ' <span style="color:var(--text-muted);">— ' + esc(q.author) + '</span>' : '') +
+      '</div>' +
+      '<button type="button" class="btn-danger-sm" onclick="removeQuoteFromSettings(' + i + ')" title="Verwijderen">✕</button>' +
+    '</div>';
+  }).join('');
+}
+
+async function removeQuoteFromSettings(idx) {
+  if (!config.quotes || idx < 0 || idx >= config.quotes.length) return;
+  config.quotes.splice(idx, 1);
+  if (quoteIndex >= config.quotes.length) quoteIndex = 0;
+  renderDraftQuotes();
+  renderQuote();
+  await savePortalSettingsToSupabase();
+  showToast('Spreuk verwijderd');
+}
+
 async function addQuoteFromSettings() {
   var qText = document.getElementById('new-quote-inp').value.trim();
   if (!qText) return;
@@ -1032,6 +1060,7 @@ async function addQuoteFromSettings() {
   config.quotes.unshift({ text: qText, author: authorName });
   document.getElementById('new-quote-inp').value = '';
   quoteIndex = 0;
+  renderDraftQuotes();
   renderQuote();
   await savePortalSettingsToSupabase();
   showToast('Spreuk toegevoegd');
