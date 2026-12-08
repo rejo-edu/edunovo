@@ -161,6 +161,18 @@
           <div id="pending-approvals-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
         </div>
 
+        <!-- BINNENGEKOMEN FEEDBACK (ALLEEN SUPER ADMIN) -->
+        <div id="admin-feedback-panel" class="panel-box admin-only hidden" style="margin-bottom:1.25rem; border-left:4px solid var(--color-status-warning);">
+          <div class="section-header" style="margin-bottom:0.6rem;">
+            <div>
+              <h2>Meldingen &amp; ideeën</h2>
+              <p>Berichten van collega's over fouten, vragen of verbeteringen</p>
+            </div>
+            <span id="admin-feedback-count" class="todo-badge">0 nieuw</span>
+          </div>
+          <div id="admin-feedback-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
+        </div>
+
         <!-- HOOFDPROJECTEN (WORDEN OP BASIS VAN ROL GETOOND) -->
         <div id="projects-grid" class="projects-grid"></div>
 
@@ -287,6 +299,19 @@
           </div>
         </div>
 
+        <!-- 4. FOUT MELDEN / HULP / IDEE -->
+        <div class="panel-box">
+          <div class="widget-title-row" style="margin-bottom: 0.5rem;">
+            <span class="widget-label" style="color: var(--color-primary-accent);">Feedback &amp; Contact</span>
+          </div>
+          <p style="font-size: 0.84rem; color: var(--text-muted); margin-bottom: 0.85rem; line-height: 1.45;">
+            Foutje gezien, hulp nodig of een idee doorgeven? Stuur direct een bericht naar de beheerder.
+          </p>
+          <button type="button" class="btn-primary" style="margin-top: 0; padding: 0.65rem 1rem; font-size: 0.84rem;" onclick="openFeedbackModal()">
+            <span>Bericht sturen</span>
+          </button>
+        </div>
+
       </aside>
     </div>
   </main>
@@ -354,6 +379,47 @@
         <button type="button" class="btn-secondary" onclick="closeSettings()">Annuleren</button>
         <button type="button" class="btn-save" onclick="saveSettings()">Opslaan</button>
       </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       FEEDBACK & CONTACT MODAL
+       ========================================================= -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-head">
+        <h3>Foutje gezien, hulp nodig of idee?</h3>
+        <button type="button" class="modal-close" onclick="closeFeedbackModal()">&times;</button>
+      </div>
+      <form onsubmit="submitFeedback(event)">
+        <div class="modal-body">
+          <div class="field-group">
+            <label for="feedback-category">Waar gaat je bericht over?</label>
+            <select id="feedback-category" style="width:100%; padding:0.65rem 0.8rem; border:1px solid var(--border-color); border-radius:var(--radius-control); background:#FFFFFF; color:var(--text-main);">
+              <option value="Foutje gezien">Foutje gezien</option>
+              <option value="Hulp nodig">Hulp nodig</option>
+              <option value="Idee doorgeven">Idee doorgeven</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="feedback-module">Onderdeel</label>
+            <select id="feedback-module" style="width:100%; padding:0.65rem 0.8rem; border:1px solid var(--border-color); border-radius:var(--radius-control); background:#FFFFFF; color:var(--text-main);">
+              <option value="Edunovo Portaal">Edunovo Portaal</option>
+              <option value="Jaarplanner">Jaarplanner</option>
+              <option value="SkillTrack">SkillTrack</option>
+              <option value="Algemeen / Anders">Algemeen / Anders</option>
+            </select>
+          </div>
+          <div class="field-group" style="margin-bottom:0;">
+            <label for="feedback-message">Jouw bericht</label>
+            <textarea id="feedback-message" required rows="4" placeholder="Beschrijf kort wat er misgaat, waar je hulp bij zoekt of wat je idee is..." style="width:100%; padding:0.65rem 0.8rem; border:1px solid var(--border-color); border-radius:var(--radius-control); font-family:inherit; font-size:0.9rem; resize:vertical;"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-secondary" onclick="closeFeedbackModal()">Annuleren</button>
+          <button type="submit" id="btn-feedback-submit" class="btn-save">Versturen</button>
+        </div>
+      </form>
     </div>
   </div>
 

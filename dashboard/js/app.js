@@ -131,7 +131,7 @@ async function savePortalSettingsToSupabase() {
 }
 
 function loadAvatarImage() {
-  var paths = ['edunovo-logo.jpg', './edunovo-logo.jpg'];
+  var paths = ['edunovo-icon.jpg', './edunovo-icon.jpg'];
   var idx = 0;
   function tryNext() {
     if (idx >= paths.length) return;
@@ -474,6 +474,7 @@ async function completeLoginSession(user) {
   await loadTodos();
   if (currentProfile.role === 'super_admin') {
     await loadPendingApprovals();
+    await loadAdminFeedback();
   }
   document.getElementById('lock-screen').classList.add('hidden');
   return true;
@@ -795,7 +796,7 @@ async function loadAdminTeamsAndUsers() {
   if (!teamsEl || !usersEl) return;
 
   var tRes = await sbClient.from('teams').select('id, naam, school_naam, locatie').order('naam');
-  var pRes = await sbClient.from('profiles').select('id, email, full_name, role, approved').order('created_at', { ascending: false });
+  var pRes = await sbClient.from('profiles').select('id, email, full_name, role, approved').eq('approved', false).order('created_at', { ascending: false });
   var mRes = await sbClient.from('team_leden').select('team_id, user_id');
 
   var teams = (!tRes.error && Array.isArray(tRes.data)) ? tRes.data : [];
@@ -805,6 +806,11 @@ async function loadAdminTeamsAndUsers() {
   teamsEl.textContent = teams.length
     ? ('Teams: ' + teams.map(function(t) { return (t.school_naam ? t.school_naam + ' - ' : '') + t.naam; }).join(', '))
     : 'Nog geen teams.';
+
+  if (!profiles.length) {
+    usersEl.innerHTML = '<div style="font-size:0.78rem; color:var(--text-muted); padding:0.45rem 0;">Geen wachtende docent-aanmeldingen.</div>';
+    return;
+  }
 
   usersEl.innerHTML = profiles.map(function(p) {
     var userTeamIds = members.filter(function(m) { return m.user_id === p.id; }).map(function(m) { return m.team_id; });
@@ -1004,6 +1010,108 @@ async function saveSettings() {
   renderLinksAndTools();
   closeSettings();
   showToast('Instellingen opgeslagen');
+}
+
+function openFeedbackModal() {
+  var msgEl = document.getElementById('feedback-message');
+  if (msgEl) msgEl.value = '';
+  document.getElementById('feedback-modal').classList.remove('hidden');
+}
+
+function closeFeedbackModal() {
+  document.getElementById('feedback-modal').classList.add('hidden');
+}
+
+async function submitFeedback(e) {
+  e.preventDefault();
+  if (!sbClient || !currentUser) return;
+
+  var cat = document.getElementById('feedback-category').value;
+  var mod = document.getElementById('feedback-module').value;
+  var msg = (document.getElementById('feedback-message').value || '').trim();
+  var btn = document.getElementById('btn-feedback-submit');
+  if (!msg) return;
+
+  btn.disabled = true;
+  try {
+    var displayName = (currentProfile && currentProfile.full_name)
+      ? currentProfile.full_name
+      : (currentUser.email ? currentUser.email.split('@')[0] : 'Docent');
+
+    var res = await sbClient.from('feedback').insert({
+      user_id: currentUser.id,
+      user_name: displayName,
+      user_email: currentUser.email || '',
+      category: cat,
+      module: mod,
+      message: msg,
+      page_url: window.location.href,
+      status: 'nieuw'
+    });
+
+    if (res.error) {
+      showToast('Versturen mislukt, probeer opnieuw');
+      return;
+    }
+
+    closeFeedbackModal();
+    showToast('Bedankt! Je bericht is verstuurd');
+    if (currentProfile.role === 'super_admin') {
+      await loadAdminFeedback();
+    }
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function loadAdminFeedback() {
+  var panel = document.getElementById('admin-feedback-panel');
+  var listEl = document.getElementById('admin-feedback-list');
+  var countEl = document.getElementById('admin-feedback-count');
+  if (!panel || !listEl || !sbClient) return;
+
+  if (!currentProfile || currentProfile.role !== 'super_admin') {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  var res = await sbClient
+    .from('feedback')
+    .select('id, user_name, user_email, category, module, message, created_at')
+    .eq('status', 'nieuw')
+    .order('created_at', { ascending: false });
+
+  var items = (!res.error && Array.isArray(res.data)) ? res.data : [];
+  if (!items.length) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  if (countEl) countEl.textContent = items.length + ' nieuw';
+
+  listEl.innerHTML = items.map(function(f) {
+    var datum = f.created_at ? new Date(f.created_at).toLocaleDateString('nl-NL') : '';
+    return '<div style="display:flex; flex-direction:column; gap:0.4rem; padding:0.65rem 0.75rem; border:1px solid var(--border-color); border-radius:var(--radius-control); background:var(--color-bg-subtle);">' +
+      '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.4rem;">' +
+        '<div style="font-size:0.82rem;"><strong>' + esc(f.category) + '</strong> • ' + esc(f.module) + ' <span style="color:var(--text-muted);">(' + esc(f.user_name || f.user_email) + (datum ? ' • ' + datum : '') + ')</span></div>' +
+        '<button type="button" class="btn-save" style="padding:0.28rem 0.65rem; font-size:0.75rem;" onclick="resolveFeedback(\'' + esc(f.id) + '\')">Afgehandeld</button>' +
+      '</div>' +
+      '<div style="font-size:0.85rem; color:var(--text-main); white-space:pre-wrap;">' + esc(f.message) + '</div>' +
+    '</div>';
+  }).join('');
+
+  panel.classList.remove('hidden');
+}
+
+async function resolveFeedback(id) {
+  if (!sbClient || !id) return;
+  var res = await sbClient.from('feedback').update({ status: 'opgelost' }).eq('id', id);
+  if (res.error) {
+    showToast('Bijwerken mislukt');
+    return;
+  }
+  showToast('Melding afgehandeld');
+  await loadAdminFeedback();
 }
 
 function showToast(msg) {

@@ -18,8 +18,8 @@
   <!-- Bovenbalk -->
   <header class="bg-[#4A4A4A] text-white py-4 px-6 border-b-4 border-[#6D8196] flex flex-wrap justify-between items-center gap-4">
     <div class="flex items-center gap-3">
-      <div class="bg-white px-3 py-1 rounded-lg flex items-center border border-[#CBCBCB]">
-        <img src="../dashboard/edunovo-logo.jpg" alt="Edunovo" class="h-6 w-auto object-contain">
+      <div class="bg-white px-3 py-1.5 rounded-lg flex items-center border border-[#CBCBCB]">
+        <img src="logo-skilltrack.jpg" alt="SkillTrack" class="h-7 w-auto object-contain">
       </div>
       <span class="bg-[#6D8196]/30 text-white border border-white/25 text-xs font-bold px-2.5 py-1 rounded uppercase">SLB Portaal</span>
     </div>
@@ -468,12 +468,12 @@
         const opleidingLabel = student.opleiding === 'vakspecialist' ? 'Vakspecialist (25997)' : 'Ondernemer Handel (27121)';
 
         return `
-          <tr class="hover:bg-zinc-50 transition ${ingeleverdAantal > 0 ? 'bg-orange-50/40' : ''}">
-            <td class="py-4 px-4 font-bold text-zinc-900">
+          <tr class="hover:bg-[#F4F4F0] transition ${ingeleverdAantal > 0 ? 'bg-[#F7F1E3]/70' : ''}">
+            <td class="py-4 px-4 font-bold text-[#4A4A4A]">
               <div class="flex flex-wrap items-center gap-2">
                 <span>${escapeHtml(student.naam)}</span>
                 ${ingeleverdAantal > 0 ? `
-                  <span class="bg-orange-500 text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">
+                  <span class="bg-[#B58938] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">
                     ${ingeleverdAantal} ingeleverd
                   </span>
                 ` : ''}

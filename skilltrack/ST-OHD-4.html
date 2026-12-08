@@ -1329,7 +1329,7 @@
                     const circleClass = isDone
                         ? 'bg-np-green border-np-green text-white'
                         : (isSubmitted
-                            ? 'bg-orange-500 border-orange-500 text-white'
+                            ? 'bg-[#B58938] border-[#B58938] text-white'
                             : 'bg-white border-np-black text-np-black hover:bg-np-yellow');
 
                     const circleContent = isDone
@@ -1342,11 +1342,11 @@
 
                     const cardClass = isDone
                         ? 'border-green-600/40 bg-green-50/20'
-                        : (isSubmitted ? 'border-orange-400 bg-orange-50/40' : 'border-gray-200 hover:border-np-black');
+                        : (isSubmitted ? 'border-[#B58938] bg-[#F7F1E3]/60' : 'border-gray-200 hover:border-np-black');
 
                     const badgeClass = isDone
                         ? 'bg-np-green text-white'
-                        : (isSubmitted ? 'bg-orange-500 text-white' : 'bg-np-yellow text-np-black');
+                        : (isSubmitted ? 'bg-[#B58938] text-white' : 'bg-np-yellow text-np-black');
 
                     const badgeLabel = isDone
                         ? 'Behaald'
@@ -1484,11 +1484,11 @@
 
                     const avoRowClass = isDone
                         ? 'bg-green-50/30 border-green-600/30'
-                        : (isSubmitted ? 'bg-orange-50/50 border-orange-300' : 'bg-gray-50 border-gray-200 hover:border-np-black');
+                        : (isSubmitted ? 'bg-[#F7F1E3]/60 border-[#B58938]' : 'bg-gray-50 border-gray-200 hover:border-np-black');
 
                     const avoBtnClass = isDone
                         ? 'bg-np-green border-np-green text-white'
-                        : (isSubmitted ? 'bg-orange-500 border-orange-500 text-white' : 'bg-white border-gray-400 hover:border-np-black');
+                        : (isSubmitted ? 'bg-[#B58938] border-[#B58938] text-white' : 'bg-white border-gray-400 hover:border-np-black');
 
                     const avoBtnIcon = isDone
                         ? '<i class="ph-bold ph-check text-xs"></i>'
@@ -1654,7 +1654,7 @@
                 statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-np-green text-white';
                 statusBadge.textContent = 'Behaald';
             } else if (status === 'ingeleverd') {
-                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-orange-500 text-white';
+                statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-[#B58938] text-white';
                 statusBadge.textContent = 'Ingeleverd (wacht op docent)';
             } else {
                 statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-np-yellow text-np-black';
@@ -1666,8 +1666,8 @@
                 : 'px-3 py-2 rounded-xl font-bold text-xs border border-gray-300 bg-white text-gray-600 hover:border-np-black flex items-center justify-center gap-1.5';
 
             btnSub.className = status === 'ingeleverd'
-                ? 'px-3 py-2 rounded-xl font-bold text-xs border-2 border-orange-600 bg-orange-500 text-white flex items-center justify-center gap-1.5'
-                : 'px-3 py-2 rounded-xl font-bold text-xs border border-gray-300 bg-white text-gray-600 hover:border-orange-500 flex items-center justify-center gap-1.5';
+                ? 'px-3 py-2 rounded-xl font-bold text-xs border-2 border-[#96702B] bg-[#B58938] text-white flex items-center justify-center gap-1.5'
+                : 'px-3 py-2 rounded-xl font-bold text-xs border border-gray-300 bg-white text-gray-600 hover:border-[#B58938] flex items-center justify-center gap-1.5';
 
             btnDone.className = status === 'behaald'
                 ? 'px-3 py-2 rounded-xl font-bold text-xs border-2 border-green-700 bg-np-green text-white flex items-center justify-center gap-1.5'
