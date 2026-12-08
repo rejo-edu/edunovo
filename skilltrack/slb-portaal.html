@@ -651,7 +651,12 @@ function openStudentDetails(studentId) {
       });
 
       document.getElementById('modalStudentNaam').textContent = student.naam;
-      document.getElementById('modalOpleiding').textContent = student.opleiding === 'vakspecialist' ? 'Vakspecialist Ondernemer' : 'Ondernemer Handel';
+      document.getElementById('modalOpleiding').innerHTML = `
+        <select onchange="wijzigGebruikerVeld('${student.id}', 'opleiding', this.value)" class="bg-[#FFCC00] text-black text-xs font-bold uppercase px-2 py-1 rounded border border-black/20 cursor-pointer">
+          <option value="vakspecialist" ${student.opleiding === 'vakspecialist' ? 'selected' : ''}>Vakspecialist Ondernemer (25997)</option>
+          <option value="handel" ${student.opleiding === 'handel' ? 'selected' : ''}>Ondernemer Handel (27121)</option>
+        </select>
+      `;
       document.getElementById('modalSlbNaam').textContent = `SLB'er: ${student.slb_docent || 'Niet ingesteld'}`;
 
       const lijstEl = document.getElementById('modalOnderdelenLijst');
