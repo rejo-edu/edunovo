@@ -1,5 +1,5 @@
 var SUPABASE_URL = 'https://zusxpspppahpnnwehyly.supabase.co';
-var SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInJlZiI6Inp1c3hwc3BwcGFocG5ud2VoeWx5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU1NDA3MzgsImV4cCI6MjExMTExNjczOH0.HPSdk62AiHW6N2OL0d6O31taAecip4Lx1BntG8o6NTQ';
+var SUPABASE_ANON_KEY = 'sb_publishable_qt8y504lX4oB0VBoRmX9AQ_1bBgE9L2';
 
 var sbClient = (window.supabase && window.supabase.createClient)
   ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -30,12 +30,24 @@ function showToast(msg) {
   setTimeout(function() { el.classList.remove('show'); }, 2400);
 }
 
+function toonToegangsFout(msg) {
+  var box = document.getElementById('tb-access-error');
+  if (!box) return;
+  var p = box.querySelector('p');
+  if (p && msg) p.textContent = msg;
+  box.classList.remove('hidden');
+}
+
 async function initTeamBeheer() {
-  if (!sbClient) return;
+  if (!sbClient) {
+    toonToegangsFout('Databaseverbinding niet geladen.');
+    return;
+  }
+
   var sessRes = await sbClient.auth.getSession();
   var session = sessRes && sessRes.data ? sessRes.data.session : null;
   if (!session || !session.user) {
-    window.location.href = './';
+    toonToegangsFout('Je bent niet ingelogd. Log eerst in via het Edunovo Portaal.');
     return;
   }
 
@@ -46,8 +58,13 @@ async function initTeamBeheer() {
     .eq('id', currentUser.id)
     .maybeSingle();
 
-  if (pRes.error || !pRes.data || !pRes.data.approved) {
-    window.location.href = './';
+  if (pRes.error) {
+    toonToegangsFout('Profiel kon niet worden geladen: ' + pRes.error.message);
+    return;
+  }
+
+  if (!pRes.data || !pRes.data.approved) {
+    toonToegangsFout('Je account is nog niet goedgekeurd.');
     return;
   }
 
