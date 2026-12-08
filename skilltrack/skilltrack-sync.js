@@ -61,8 +61,8 @@ function pasBovenbalkEnFooterAan() {
         <span>•</span>
         <span>Digitale leerroute en voortgangsmonitor</span>
       </div>
-      <div class="font-semibold text-gray-600">
-        Ontworpen en ontwikkeld door <span class="text-np-black font-extrabold">rejo-edu</span>
+      <div class="font-semibold text-[#4A4A4A]">
+        Ontworpen en ontwikkeld door <a href="https://www.linkedin.com/in/renedejonge80/" target="_blank" rel="noopener noreferrer" class="text-[#6D8196] hover:text-[#586A7D] hover:underline font-extrabold">René de Jonge</a>
       </div>
     `;
     footerEl.appendChild(creditBalk);
