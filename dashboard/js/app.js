@@ -131,7 +131,7 @@ async function savePortalSettingsToSupabase() {
 }
 
 function loadAvatarImage() {
-  var paths = ['edunovo-logo.png', './edunovo-logo.png'];
+  var paths = ['edunovo-logo.jpg', './edunovo-logo.jpg'];
   var idx = 0;
   function tryNext() {
     if (idx >= paths.length) return;
