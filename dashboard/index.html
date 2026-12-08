@@ -47,6 +47,13 @@
           <input type="text" id="auth-name" placeholder="Bijv. Lotte de Vries">
         </div>
 
+        <div id="signup-team-group" class="auth-field hidden">
+          <label for="auth-team">Team</label>
+          <select id="auth-team" style="width:100%; padding:0.7rem 0.85rem; border:1px solid var(--border-color); border-radius:10px; font-size:0.92rem; background:#FFFFFF; color:var(--text-main);">
+            <option value="">Kies je team...</option>
+          </select>
+        </div>
+
         <div class="auth-field">
           <label for="auth-email">E-mailadres</label>
           <input type="email" id="auth-email" required placeholder="naam@noorderpoort.nl">
@@ -140,6 +147,18 @@
             <p id="welcome-team-sub">Kies een platform om direct verder te werken</p>
           </div>
           <div id="portal-class-chips" class="class-chips"></div>
+        </div>
+
+        <!-- NIEUWE AANMELDINGEN (ALLEEN SUPER ADMIN) -->
+        <div id="pending-approvals-panel" class="panel-box admin-only hidden" style="margin-bottom:1.25rem; border-left:4px solid #4254E8;">
+          <div class="section-header" style="margin-bottom:0.6rem;">
+            <div>
+              <h2>Nieuwe docent-aanmeldingen</h2>
+              <p>Controleer het gekozen team en keur collega's met één klik goed</p>
+            </div>
+            <span id="pending-approvals-count" class="todo-badge">0 wachtend</span>
+          </div>
+          <div id="pending-approvals-list" style="display:flex; flex-direction:column; gap:0.5rem;"></div>
         </div>
 
         <!-- HOOFDPROJECTEN (WORDEN OP BASIS VAN ROL GETOOND) -->

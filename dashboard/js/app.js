@@ -156,6 +156,9 @@ function switchAuthTab(mode) {
   var tabLogin = document.getElementById('tab-login');
   var tabSignup = document.getElementById('tab-signup');
   var nameGroup = document.getElementById('signup-name-group');
+  var teamGroup = document.getElementById('signup-team-group');
+  var nameInput = document.getElementById('auth-name');
+  var teamSelect = document.getElementById('auth-team');
   var submitBtn = document.getElementById('btn-auth-submit');
   var forgotBtn = document.getElementById('btn-forgot-password');
 
@@ -163,16 +166,40 @@ function switchAuthTab(mode) {
     tabLogin.classList.remove('active');
     tabSignup.classList.add('active');
     nameGroup.classList.remove('hidden');
+    if (teamGroup) teamGroup.classList.remove('hidden');
+    if (nameInput) nameInput.required = true;
+    if (teamSelect) teamSelect.required = true;
     if (forgotBtn) forgotBtn.classList.add('hidden');
     submitBtn.innerHTML = '<span>Account aanmaken</span>';
   } else {
     tabSignup.classList.remove('active');
     tabLogin.classList.add('active');
     nameGroup.classList.add('hidden');
+    if (teamGroup) teamGroup.classList.add('hidden');
+    if (nameInput) nameInput.required = false;
+    if (teamSelect) teamSelect.required = false;
     if (forgotBtn) forgotBtn.classList.remove('hidden');
     submitBtn.innerHTML = '<span>Inloggen</span>';
   }
   showAuthMessage('');
+}
+
+async function loadTeamsForSignup() {
+  if (!sbClient) return;
+  var sel = document.getElementById('auth-team');
+  if (!sel) return;
+  try {
+    var res = await sbClient
+      .from('teams')
+      .select('id, naam, school_naam, locatie')
+      .order('naam');
+    if (!res.error && Array.isArray(res.data)) {
+      sel.innerHTML = '<option value="">Kies je team...</option>' + res.data.map(function(t) {
+        var label = (t.school_naam ? t.school_naam + ' • ' : '') + t.naam + (t.locatie ? ' (' + t.locatie + ')' : '');
+        return '<option value="' + esc(t.id) + '">' + esc(label) + '</option>';
+      }).join('');
+    }
+  } catch (e) {}
 }
 
 function esc(str) {
@@ -418,7 +445,7 @@ async function completeLoginSession(user) {
   if (!currentProfile.approved) {
     if (sbClient) await sbClient.auth.signOut();
     currentUser = null;
-    showAuthMessage('Je account is aangemaakt, maar wacht nog op goedkeuring door een beheerder.', 'error');
+    showAuthMessage('Je account heeft de status wachtend. De beheerder moet je account eerst goedkeuren voordat je kunt inloggen.', 'error');
     document.getElementById('lock-screen').classList.remove('hidden');
     return false;
   }
@@ -431,6 +458,9 @@ async function completeLoginSession(user) {
   renderCalendar();
   renderQuote();
   await loadTodos();
+  if (currentProfile.role === 'super_admin') {
+    await loadPendingApprovals();
+  }
   document.getElementById('lock-screen').classList.add('hidden');
   return true;
 }
@@ -518,11 +548,25 @@ async function handleAuthSubmit(e) {
 
   try {
     if (authMode === 'signup') {
+      var teamId = (document.getElementById('auth-team') ? document.getElementById('auth-team').value : '').trim();
+      if (!fullName) {
+        showAuthMessage('Vul je voor- en achternaam in.', 'error');
+        return;
+      }
+      if (!teamId) {
+        showAuthMessage('Kies bij welk team je hoort.', 'error');
+        return;
+      }
+
       var signUpRes = await sbClient.auth.signUp({
         email: email,
         password: password,
         options: {
-          data: { full_name: fullName }
+          data: {
+            full_name: fullName,
+            signup_source: 'portal',
+            requested_team_id: teamId
+          }
         }
       });
 
@@ -531,11 +575,12 @@ async function handleAuthSubmit(e) {
         return;
       }
 
-      if (signUpRes.data && signUpRes.data.session && signUpRes.data.user) {
-        var ok = await completeLoginSession(signUpRes.data.user);
-        if (ok) showToast('Account aangemaakt');
+      if (signUpRes.data && signUpRes.data.session) {
+        await sbClient.auth.signOut();
+        currentUser = null;
+        showAuthMessage('Je account is aangemaakt en heeft de status wachtend. De beheerder moet je account eerst goedkeuren voordat je kunt inloggen.', 'success');
       } else {
-        showAuthMessage('Account aangemaakt. Controleer je mail om je account te bevestigen en log daarna in.', 'success');
+        showAuthMessage('Je account is aangemaakt en wacht op goedkeuring door de beheerder. Bevestig ook je e-mailadres via de link in je mailbox.', 'success');
       }
     } else {
       var loginRes = await sbClient.auth.signInWithPassword({
@@ -787,6 +832,86 @@ async function createTeamFromSettings() {
   await loadAdminTeamsAndUsers();
 }
 
+async function loadPendingApprovals() {
+  var panel = document.getElementById('pending-approvals-panel');
+  var listEl = document.getElementById('pending-approvals-list');
+  var countEl = document.getElementById('pending-approvals-count');
+  if (!panel || !listEl || !sbClient) return;
+
+  if (!currentProfile || currentProfile.role !== 'super_admin') {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  var pRes = await sbClient
+    .from('profiles')
+    .select('id, email, full_name, active_team_id, created_at')
+    .eq('approved', false)
+    .order('created_at', { ascending: false });
+
+  var pending = (!pRes.error && Array.isArray(pRes.data)) ? pRes.data : [];
+  if (!pending.length) {
+    panel.classList.add('hidden');
+    return;
+  }
+
+  var tRes = await sbClient.from('teams').select('id, naam, school_naam').order('naam');
+  var mRes = await sbClient.from('team_leden').select('team_id, user_id');
+  var teams = (!tRes.error && Array.isArray(tRes.data)) ? tRes.data : [];
+  var members = (!mRes.error && Array.isArray(mRes.data)) ? mRes.data : [];
+
+  if (countEl) countEl.textContent = pending.length + ' wachtend';
+
+  listEl.innerHTML = pending.map(function(p) {
+    var memberRow = members.find(function(m) { return m.user_id === p.id; });
+    var chosenTeam = p.active_team_id || (memberRow ? memberRow.team_id : '');
+    var teamOpts = '<option value="">Geen team</option>' + teams.map(function(t) {
+      var lbl = (t.school_naam ? t.school_naam + ' - ' : '') + t.naam;
+      return '<option value="' + esc(t.id) + '"' + (t.id === chosenTeam ? ' selected' : '') + '>' + esc(lbl) + '</option>';
+    }).join('');
+
+    return '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; padding:0.65rem 0.75rem; border:1px solid var(--border-color); border-radius:10px; background:#F8FAFC;">' +
+      '<div>' +
+        '<div style="font-weight:700; font-size:0.9rem; color:var(--text-main);">' + esc(p.full_name || 'Nieuwe collega') + '</div>' +
+        '<div style="font-size:0.78rem; color:var(--text-muted);">' + esc(p.email || '') + '</div>' +
+      '</div>' +
+      '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.45rem;">' +
+        '<select id="pending-team-' + esc(p.id) + '" style="font-size:0.8rem; padding:0.35rem 0.55rem; border-radius:8px; border:1px solid var(--border-color); background:#FFFFFF;">' + teamOpts + '</select>' +
+        '<button type="button" class="btn-save" style="padding:0.38rem 0.85rem; font-size:0.8rem;" onclick="approvePendingUser(\'' + esc(p.id) + '\')">Goedkeuren</button>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  panel.classList.remove('hidden');
+}
+
+async function approvePendingUser(userId) {
+  if (!sbClient || !userId) return;
+  var sel = document.getElementById('pending-team-' + userId);
+  var teamId = sel ? sel.value : '';
+
+  await sbClient.from('team_leden').delete().eq('user_id', userId);
+  if (teamId) {
+    await sbClient.from('team_leden').insert({ team_id: teamId, user_id: userId, rol: 'docent' });
+  }
+
+  var res = await sbClient
+    .from('profiles')
+    .update({ approved: true, active_team_id: teamId || null })
+    .eq('id', userId);
+
+  if (res.error) {
+    showToast('Goedkeuren mislukt');
+    return;
+  }
+
+  showToast('Collega goedgekeurd');
+  await loadPendingApprovals();
+  if (!document.getElementById('settings-modal').classList.contains('hidden')) {
+    await loadAdminTeamsAndUsers();
+  }
+}
+
 async function toggleUserApproval(userId, approved) {
   if (!sbClient || !userId) return;
   var res = await sbClient.from('profiles').update({ approved: approved }).eq('id', userId);
@@ -796,6 +921,7 @@ async function toggleUserApproval(userId, approved) {
   }
   showToast(approved ? 'Docent goedgekeurd' : 'Toegang ingetrokken');
   await loadAdminTeamsAndUsers();
+  await loadPendingApprovals();
 }
 
 async function assignUserToTeam(userId, teamId) {
@@ -804,9 +930,12 @@ async function assignUserToTeam(userId, teamId) {
   if (teamId) {
     await sbClient.from('team_leden').insert({ team_id: teamId, user_id: userId, rol: 'docent' });
     await sbClient.from('profiles').update({ active_team_id: teamId }).eq('id', userId);
+  } else {
+    await sbClient.from('profiles').update({ active_team_id: null }).eq('id', userId);
   }
   showToast('Teamkoppeling bijgewerkt');
   await loadAdminTeamsAndUsers();
+  await loadPendingApprovals();
 }
 
 function renderDraftTools() {
@@ -1010,6 +1139,8 @@ async function initPortal() {
   startQuoteLoop();
 
   if (sbClient) {
+    await loadTeamsForSignup();
+
     sbClient.auth.onAuthStateChange(function(event) {
       if (event === 'PASSWORD_RECOVERY') {
         showPasswordRecoveryMode();

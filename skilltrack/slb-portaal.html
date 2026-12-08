@@ -29,8 +29,8 @@
         Super Admin
       </button>
 
-      <a href="index.html?profiel=1" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-2 rounded font-medium transition">
-        Mijn profiel
+      <a href="../dashboard/" class="text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-2 rounded font-medium transition">
+        ← Edunovo Portaal
       </a>
       <button onclick="uitloggen()" class="text-xs bg-zinc-800 hover:bg-red-900 text-white px-3 py-2 rounded font-medium transition">
         Uitloggen
@@ -242,15 +242,16 @@
   <script>
     const SUPABASE_URL = 'https://zusxpspppahpnnwehyly.supabase.co';
     const SUPABASE_KEY = 'sb_publishable_qt8y504lX4oB0VBoRmX9AQ_1bBgE9L2';
-    const SUPER_ADMIN_EMAIL = 'r.dejonge@noorderpoort.nl';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     let alleProfielen = [];
     let alleStudenten = [];
+    let alleDocenten = [];
     let alleVoortgang = [];
     let alleOpleidingen = [];
     let huidigeGebruikerId = null;
+    let actiefTeamId = null;
     let isSuperAdmin = false;
     let adminActief = false;
 
@@ -259,36 +260,71 @@
       return item.afgerond ? 'behaald' : 'open';
     }
 
+    function toonGeenToegangMelding(titel, bericht) {
+      const slbMain = document.getElementById('slbWeergave');
+      slbMain.innerHTML = `
+        <div class="bg-white p-8 rounded-lg shadow-sm border border-zinc-200 max-w-lg mx-auto text-center space-y-4 mt-8">
+          <h1 class="text-xl font-bold text-black">${escapeHtml(titel)}</h1>
+          <p class="text-sm text-zinc-600">${escapeHtml(bericht)}</p>
+          <a href="../dashboard/" class="inline-block bg-[#FFCC00] hover:bg-yellow-400 text-black font-bold text-sm px-5 py-2.5 rounded transition">
+            Terug naar Edunovo Portaal
+          </a>
+        </div>
+      `;
+    }
+
     window.addEventListener('DOMContentLoaded', async () => {
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (!session) {
-        window.location.href = 'index.html';
+        window.location.href = '../dashboard/';
         return;
       }
 
       huidigeGebruikerId = session.user.id;
-      isSuperAdmin = (session.user.email || '').toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase();
 
       const { data: mijnProfiel } = await supabaseClient
-        .from('profielen')
-        .select('*')
+        .from('profiles')
+        .select('id, email, full_name, role, approved, active_team_id')
         .eq('id', huidigeGebruikerId)
-        .single();
+        .maybeSingle();
 
-      if (!mijnProfiel || mijnProfiel.rol !== 'docent') {
+      if (!mijnProfiel || (mijnProfiel.role !== 'docent' && mijnProfiel.role !== 'super_admin')) {
         window.location.href = 'ST-VSO-26.html';
         return;
       }
 
-      document.getElementById('docentNaamLabel').textContent = `Ingelogd als ${mijnProfiel.naam}`;
+      if (!mijnProfiel.approved) {
+        toonGeenToegangMelding(
+          'Account wacht op goedkeuring',
+          'Je Edunovo-account heeft nog de status wachtend. Zodra de beheerder je account heeft goedgekeurd, kun je het SLB Portaal openen.'
+        );
+        return;
+      }
+
+      isSuperAdmin = mijnProfiel.role === 'super_admin';
+      actiefTeamId = mijnProfiel.active_team_id || null;
+
+      if (!actiefTeamId) {
+        const { data: lidRows } = await supabaseClient
+          .from('team_leden')
+          .select('team_id')
+          .eq('user_id', huidigeGebruikerId)
+          .limit(1);
+        if (lidRows && lidRows.length > 0) {
+          actiefTeamId = lidRows[0].team_id;
+        }
+      }
+
+      const docentNaam = mijnProfiel.full_name || mijnProfiel.email || 'Docent';
+      document.getElementById('docentNaamLabel').textContent = `Ingelogd als ${docentNaam}`;
 
       if (isSuperAdmin) {
         document.getElementById('adminToggleBtn').classList.remove('hidden');
       }
 
       const slbSelect = document.getElementById('filterSlb');
-      if ([...slbSelect.options].some(o => o.value === mijnProfiel.naam)) {
-        slbSelect.value = mijnProfiel.naam;
+      if ([...slbSelect.options].some(o => o.value === docentNaam)) {
+        slbSelect.value = docentNaam;
       }
 
       laadGegevens();
@@ -326,10 +362,11 @@
     }
 
     async function laadGegevens() {
-      const [resProf, resVoort, resOpl] = await Promise.all([
-        supabaseClient.from('profielen').select('*').order('naam', { ascending: true }),
+      const [resProf, resVoort, resOpl, resDoc] = await Promise.all([
+        supabaseClient.from('profielen').select('*').eq('rol', 'student').order('naam', { ascending: true }),
         supabaseClient.from('voortgang').select('*'),
-        supabaseClient.from('opleidingen').select('*').order('naam', { ascending: true })
+        supabaseClient.from('opleidingen').select('*').order('naam', { ascending: true }),
+        supabaseClient.from('profiles').select('id, full_name, role, approved').eq('approved', true)
       ]);
 
       if (resProf.error || resVoort.error) {
@@ -339,7 +376,10 @@
       }
 
       alleProfielen = resProf.data || [];
-      alleStudenten = alleProfielen.filter(p => p.rol === 'student');
+      alleStudenten = actiefTeamId
+        ? alleProfielen.filter(p => !p.team_id || p.team_id === actiefTeamId)
+        : alleProfielen;
+      alleDocenten = resDoc.data || [];
       alleVoortgang = resVoort.data || [];
       alleOpleidingen = resOpl.data || [];
 
@@ -452,11 +492,11 @@
 
     function tekenAdminDashboard() {
       document.getElementById('statStudenten').textContent = alleStudenten.length;
-      document.getElementById('statDocenten').textContent = alleProfielen.filter(p => p.rol === 'docent').length;
+      document.getElementById('statDocenten').textContent = alleDocenten.length;
       document.getElementById('statOpleidingen').textContent = alleOpleidingen.length;
 
       const adminBody = document.getElementById('adminGebruikersBody');
-      adminBody.innerHTML = alleProfielen.map(gebruiker => {
+      adminBody.innerHTML = alleStudenten.map(gebruiker => {
         const isIkZelf = gebruiker.id === huidigeGebruikerId;
         return `
           <tr class="hover:bg-zinc-50">
@@ -465,10 +505,7 @@
               ${isIkZelf ? '<span class="ml-2 text-[10px] bg-[#FFCC00] text-black px-1.5 py-0.5 rounded uppercase">Jij</span>' : ''}
             </td>
             <td class="py-3 px-4">
-              <select onchange="wijzigGebruikerVeld('${gebruiker.id}', 'rol', this.value)" ${isIkZelf ? 'disabled' : ''} class="border border-zinc-300 rounded px-2 py-1 text-xs bg-white">
-                <option value="student" ${gebruiker.rol === 'student' ? 'selected' : ''}>Student</option>
-                <option value="docent" ${gebruiker.rol === 'docent' ? 'selected' : ''}>Docent</option>
-              </select>
+              <span class="text-xs font-semibold text-zinc-600">Student</span>
             </td>
             <td class="py-3 px-4">
               <select onchange="wijzigGebruikerVeld('${gebruiker.id}', 'opleiding', this.value)" class="border border-zinc-300 rounded px-2 py-1 text-xs bg-white">
@@ -660,7 +697,7 @@ function openStudentDetails(studentId) {
 
     async function uitloggen() {
       await supabaseClient.auth.signOut();
-      window.location.href = 'index.html';
+      window.location.href = '../dashboard/';
     }
   </script>
 </body>

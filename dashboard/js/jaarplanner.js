@@ -425,7 +425,7 @@ async function loadUserProfileName() {
   if (!currentUser) {
     currentUserDisplayName = 'Docent';
     currentSchoolName = 'Noorderpoort';
-    return;
+    return false;
   }
   var fallbackName = (currentUser.user_metadata && currentUser.user_metadata.full_name)
     ? currentUser.user_metadata.full_name
@@ -433,14 +433,17 @@ async function loadUserProfileName() {
   currentUserDisplayName = fallbackName;
   currentSchoolName = 'Noorderpoort';
 
-  if (!sbClient) return;
+  if (!sbClient) return false;
   try {
     var res = await sbClient
       .from('profiles')
-      .select('full_name, active_team_id')
+      .select('full_name, active_team_id, approved, role')
       .eq('id', currentUser.id)
       .maybeSingle();
     if (!res.error && res.data) {
+      if (!res.data.approved || (res.data.role !== 'docent' && res.data.role !== 'super_admin')) {
+        return false;
+      }
       if (res.data.full_name) currentUserDisplayName = res.data.full_name;
       if (res.data.active_team_id) {
         var teamRes = await sbClient
@@ -452,8 +455,10 @@ async function loadUserProfileName() {
           currentSchoolName = teamRes.data.school_naam;
         }
       }
+      return true;
     }
   } catch (err) {}
+  return false;
 }
 
 function getStorageKeyForUser() {
@@ -1600,7 +1605,11 @@ async function init() {
   loadSupabaseConfig();
   initSupabaseClient();
   await resolveSupabaseSession();
-  await loadUserProfileName();
+  var isApprovedTeacher = await loadUserProfileName();
+  if (hasSupabaseConfigured() && (!currentUser || !isApprovedTeacher)) {
+    window.location.href = './';
+    return;
+  }
   await loadPlannerSettingsFromSupabase();
   loadLessons();
   syncStickyOffsets();
