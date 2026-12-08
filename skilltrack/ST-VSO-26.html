@@ -882,7 +882,8 @@
                 'avo_rek': true,
                 'avo_lb': true,
                 'keuzedeel_arbo': true
-            }
+            },
+            expandedPillars: {}
         };
 
         let activeFilter = 'all'; // 'all', 'open', 'submitted', 'done'
@@ -966,6 +967,9 @@
                     }
                     if (sourceData.expandedAvo) {
                         userState.expandedAvo = sourceData.expandedAvo;
+                    }
+                    if (sourceData.expandedPillars) {
+                        userState.expandedPillars = sourceData.expandedPillars;
                     }
                     localStorage.setItem(STORAGE_KEY, JSON.stringify(userState));
                 }
@@ -1107,7 +1111,9 @@
             const container = document.getElementById('main-pillars-container');
             container.innerHTML = '';
 
-            routeData.mainPillars.forEach((pillar) => {
+            routeData.mainPillars.forEach((pillar, pIdx) => {
+                const pillarKey = pillar.id || ('pillar_' + pIdx);
+                const isExpanded = !!(userState.expandedPillars && userState.expandedPillars[pillarKey]);
                 const totalInPillar = pillar.items.length;
                 const completedInPillar = pillar.items.filter(i => userState.completed[i.id]).length;
                 const pct = Math.round((completedInPillar / totalInPillar) * 100);
@@ -1219,15 +1225,21 @@
 
                 pillarEl.innerHTML = `
                     <!-- Pijler Koptekst -->
-                    <div class="bg-np-black text-white p-6 border-b-4 border-np-yellow">
+                    <div onclick="togglePillarAccordion('${pillarKey}')" class="bg-np-black text-white p-6 border-b-4 border-np-yellow cursor-pointer select-none hover:bg-zinc-900 transition">
                         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                             <span class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider bg-np-yellow text-np-black px-3 py-1 rounded-md">
                                 <i class="ph-bold ${pillar.icon} text-sm"></i>
                                 <span>${pillar.badge}</span>
                             </span>
-                            <span class="text-xs font-bold ${allDone ? 'bg-np-green text-white' : 'bg-gray-800 text-np-yellow'} px-3 py-1 rounded-full">
-                                ${completedInPillar} van ${totalInPillar} behaald (${pct}%)
-                            </span>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="text-xs font-bold ${allDone ? 'bg-np-green text-white' : 'bg-gray-800 text-np-yellow'} px-3 py-1 rounded-full">
+                                    ${completedInPillar} van ${totalInPillar} behaald (${pct}%)
+                                </span>
+                                <button type="button" onclick="event.stopPropagation(); togglePillarAccordion('${pillarKey}')" class="no-print inline-flex items-center gap-1.5 text-xs font-bold bg-gray-800 hover:bg-gray-700 text-white border border-gray-600 px-3 py-1 rounded-full transition">
+                                    <span>${isExpanded ? 'Verberg opdrachten' : `Toon opdrachten (${totalInPillar})`}</span>
+                                    <i class="ph-bold ${isExpanded ? 'ph-caret-up' : 'ph-caret-down'}"></i>
+                                </button>
+                            </div>
                         </div>
                         <h2 class="text-xl font-extrabold text-white mt-2">${pillar.title}</h2>
                         <p class="text-xs sm:text-sm text-gray-300 mt-1">${pillar.subtitle}</p>
@@ -1239,7 +1251,7 @@
                     </div>
 
                     <!-- Stappen op de route -->
-                    <div class="p-6 route-line space-y-5">
+                    <div class="${isExpanded ? 'block' : 'hidden'} print:block p-6 route-line space-y-5">
                         ${itemsHtml}
                     </div>
                 `;
@@ -1414,6 +1426,14 @@
                 finalLabel.textContent = 'Eindpunt in zicht';
                 celebrationBanner.classList.add('hidden');
             }
+        }
+
+        // Klap een kerntaak / hoofdpijler in of uit
+        function togglePillarAccordion(pillarKey) {
+            if (!userState.expandedPillars) userState.expandedPillars = {};
+            userState.expandedPillars[pillarKey] = !userState.expandedPillars[pillarKey];
+            saveProgress();
+            renderMainPillars();
         }
 
         // Klap een AVO vak in of uit
