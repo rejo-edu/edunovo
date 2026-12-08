@@ -4,6 +4,7 @@ const SUPABASE_KEY = 'sb_publishable_qt8y504lX4oB0VBoRmX9AQ_1bBgE9L2';
 
 let sbClient = null;
 let currentStudentId = null;
+let isSuperAdminPreview = false;
 
 function initSupabaseSync() {
   if (!window.supabase) return;
@@ -78,6 +79,37 @@ function haalItslearningUrlOp(itemId) {
   return '';
 }
 
+function voegSuperAdminSwitcherToe() {
+  const navWrap = document.getElementById('sb-nav-btns');
+  if (!navWrap || document.getElementById('sa-env-switcher')) return;
+
+  const currentPage = window.location.pathname.split('/').pop() || '';
+  const select = document.createElement('select');
+  select.id = 'sa-env-switcher';
+  select.className = 'bg-np-dark hover:bg-gray-800 text-np-yellow border border-np-yellow/60 px-2.5 py-2 rounded-lg text-xs font-bold transition cursor-pointer';
+  select.title = 'Wissel van omgeving (Super Admin)';
+  select.innerHTML = `
+    <option value="slb-portaal.html">SLB Portaal (Docent)</option>
+    <option value="ST-OHD-4.html" ${currentPage === 'ST-OHD-4.html' ? 'selected' : ''}>Student: Ondernemer Handel (ST-OHD-4)</option>
+    <option value="ST-VSO-26.html" ${currentPage === 'ST-VSO-26.html' ? 'selected' : ''}>Student: Vakspecialist (ST-VSO-26)</option>
+    <option value="../dashboard/">← Edunovo Portaal</option>
+  `;
+  select.addEventListener('change', (e) => {
+    if (e.target.value) window.location.href = e.target.value;
+  });
+
+  navWrap.prepend(select);
+
+  const statusEl = document.getElementById('cloud-sync-status');
+  if (statusEl) {
+    statusEl.innerHTML = `
+      <i class="ph-fill ph-eye text-np-yellow text-base"></i>
+      <span>Super Admin • Voorbeeldweergave</span>
+    `;
+    statusEl.title = 'Je bekijkt deze studentomgeving als Super Admin';
+  }
+}
+
 async function laadStudentUitDatabase() {
   const { data: { session } } = await sbClient.auth.getSession();
   if (!session) {
@@ -91,9 +123,29 @@ async function laadStudentUitDatabase() {
     .from('profielen')
     .select('*')
     .eq('id', currentStudentId)
-    .single();
+    .maybeSingle();
 
   if (!profiel) {
+    // Controleer of het een goedgekeurde Super Admin is die de studentomgeving bekijkt
+    const { data: adminProf } = await sbClient
+      .from('profiles')
+      .select('full_name, role, approved')
+      .eq('id', currentStudentId)
+      .maybeSingle();
+
+    if (adminProf && adminProf.approved && adminProf.role === 'super_admin') {
+      isSuperAdminPreview = true;
+      voegSuperAdminSwitcherToe();
+      const naam = (adminProf.full_name || session.user.email || 'Super Admin') + ' (Super Admin)';
+      userState.studentName = naam;
+      const nameInput = document.getElementById('student-name-input');
+      const printName = document.getElementById('print-student-name');
+      if (nameInput) nameInput.value = naam;
+      if (printName) printName.textContent = naam;
+      if (typeof renderAll === 'function') renderAll();
+      return;
+    }
+
     window.location.href = 'index.html';
     return;
   }
@@ -132,7 +184,7 @@ async function laadStudentUitDatabase() {
 }
 
 async function syncItemNaarDatabase(itemId) {
-  if (!sbClient || !currentStudentId) return;
+  if (!sbClient || !currentStudentId || isSuperAdminPreview) return;
 
   const statusEl = document.getElementById('cloud-sync-status');
   if (statusEl) {
@@ -184,14 +236,14 @@ window.confirmResetProgress = async function() {
   if (typeof origineleConfirmResetProgress === 'function') {
     origineleConfirmResetProgress();
   }
-  if (sbClient && currentStudentId) {
+  if (sbClient && currentStudentId && !isSuperAdminPreview) {
     await sbClient.from('voortgang').delete().eq('student_id', currentStudentId);
   }
 };
 
 async function sbUitloggen() {
   if (sbClient) await sbClient.auth.signOut();
-  window.location.href = 'index.html';
+  window.location.href = isSuperAdminPreview ? '../dashboard/' : 'index.html';
 }
 
 window.addEventListener('load', () => {

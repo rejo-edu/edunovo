@@ -25,6 +25,11 @@
       <span id="docentNaamLabel" class="text-sm text-zinc-300 hidden md:inline mr-1"></span>
       
       <!-- Alleen zichtbaar voor Super Admin -->
+      <select id="superAdminEnvSwitch" onchange="if(this.value) window.location.href=this.value" class="hidden text-xs bg-zinc-800 hover:bg-zinc-700 text-[#FFCC00] border border-[#FFCC00]/50 px-3 py-2 rounded font-bold transition cursor-pointer">
+        <option value="slb-portaal.html" selected>Weergave: SLB Portaal</option>
+        <option value="ST-OHD-4.html">Student: Ondernemer Handel (ST-OHD-4)</option>
+        <option value="ST-VSO-26.html">Student: Vakspecialist (ST-VSO-26)</option>
+      </select>
       <button id="adminToggleBtn" onclick="wisselWeergave()" class="hidden text-xs bg-[#FFCC00] hover:bg-yellow-400 text-black px-3.5 py-2 rounded font-extrabold transition">
         Super Admin
       </button>
@@ -320,6 +325,8 @@
 
       if (isSuperAdmin) {
         document.getElementById('adminToggleBtn').classList.remove('hidden');
+        const envSwitch = document.getElementById('superAdminEnvSwitch');
+        if (envSwitch) envSwitch.classList.remove('hidden');
       }
 
       const slbSelect = document.getElementById('filterSlb');
