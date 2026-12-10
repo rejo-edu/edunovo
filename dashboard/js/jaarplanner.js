@@ -988,6 +988,15 @@ function renderYearView() {
   container.innerHTML = html;
 }
 
+function getStartTimeSortValue(item) {
+  var t = (item && item.time ? String(item.time) : '').trim();
+  var match = t.match(/(\d{1,2})\s*[:.]\s*(\d{2})/);
+  if (match) {
+    return parseInt(match[1], 10) * 60 + parseInt(match[2], 10);
+  }
+  return 9999;
+}
+
 function renderDayCol(week, dayKey, dayName, dateStr, wkLessons, teaching) {
   if (week.holidays[dayKey]) {
     return '<div class="day-col holiday-col">' +
@@ -999,6 +1008,9 @@ function renderDayCol(week, dayKey, dayName, dateStr, wkLessons, teaching) {
   var dayItems = wkLessons
     .filter(function(l) { return l.day === dayKey; })
     .sort(function(a, b) {
+      var aMin = getStartTimeSortValue(a);
+      var bMin = getStartTimeSortValue(b);
+      if (aMin !== bMin) return aMin - bMin;
       var aNote = isNoteItem(a) ? 1 : 0;
       var bNote = isNoteItem(b) ? 1 : 0;
       if (aNote !== bNote) return aNote - bNote;
