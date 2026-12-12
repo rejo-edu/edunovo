@@ -34,26 +34,9 @@
       </div>
 
       <h1>Edunovo Portaal</h1>
-      <p class="subtitle">Centraal docentenportaal • Log in of maak een account aan</p>
-
-      <div class="auth-tabs">
-        <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Inloggen</button>
-        <button type="button" id="tab-signup" class="auth-tab" onclick="switchAuthTab('signup')">Account aanmaken</button>
-      </div>
+      <p class="subtitle">Centraal docentenportaal • Log in met je account</p>
 
       <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="auth-form">
-        <div id="signup-name-group" class="auth-field hidden">
-          <label for="auth-name">Voor- en achternaam</label>
-          <input type="text" id="auth-name" placeholder="Bijv. Lotte de Vries">
-        </div>
-
-        <div id="signup-team-group" class="auth-field hidden">
-          <label for="auth-team">Team</label>
-          <select id="auth-team" style="width:100%; padding:0.7rem 0.85rem; border:1px solid var(--border-color); border-radius:10px; font-size:0.92rem; background:#FFFFFF; color:var(--text-main);">
-            <option value="">Kies je team...</option>
-          </select>
-        </div>
-
         <div class="auth-field">
           <label for="auth-email">E-mailadres</label>
           <input type="email" id="auth-email" required placeholder="naam@noorderpoort.nl">
@@ -70,6 +53,10 @@
         <button type="submit" id="btn-auth-submit" class="btn-primary">
           <span>Inloggen</span>
         </button>
+
+        <p style="margin:0.85rem 0 0; font-size:0.85rem; color:var(--text-muted); text-align:center;">
+          Nog geen account? <a href="../account-aanvragen.html" style="color:var(--primary-accent); font-weight:600; text-decoration:none;">Account aanvragen</a>
+        </p>
 
         <div id="auth-message" class="auth-message hidden"></div>
       </form>

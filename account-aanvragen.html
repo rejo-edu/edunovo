@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Account aanvragen — Edunovo</title>
+  <meta name="description" content="Vraag een Edunovo-account aan voor het docentenportaal, de jaarplanner of SkillTrack en ontvang je inloggegevens en handleiding per e-mail.">
+  <link rel="icon" type="image/jpeg" href="./dashboard/edunovo-icon.jpg">
+  <link rel="stylesheet" href="./dashboard/css/edunovo-theme.css">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand" aria-label="Edunovo home">
+        <img src="./dashboard/edunovo-logo.jpg" alt="Edunovo" class="brand-logo">
+      </a>
+
+      <nav class="site-nav" aria-label="Hoofdnavigatie">
+        <a href="./index.html#uitleg-tools" class="nav-link">Tools</a>
+        <a href="./index.html#projecten" class="nav-link">Toekomstige projecten</a>
+        <a href="./account-aanvragen.html" class="nav-link" aria-current="page">Account aanvragen</a>
+        <a href="./contact.html" class="nav-link">Contact</a>
+        <a href="./dashboard/" class="btn btn-primary btn-sm">Docentenportaal</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Introductie -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-card">
+          <span class="hero-eyebrow">Toegang aanvragen</span>
+          <h1>Vraag een account aan voor Edunovo</h1>
+          <p class="hero-description">
+            Wil je aan de slag met Edunovo? Vul hieronder je gegevens in.
+            Docenten krijgen via het docentenportaal toegang tot zowel de Jaarplanner als SkillTrack. Studenten krijgen toegang tot SkillTrack.
+            Na controle ontvang je per e-mail je inloggegevens en een korte handleiding.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Aanvraagformulier en procesuitleg -->
+    <section class="section">
+      <div class="container">
+        <div class="contact-grid">
+          <div class="card">
+            <div>
+              <h2>Aanvraagformulier</h2>
+              <p>Velden met een * zijn verplicht zodat we je omgeving goed kunnen inrichten.</p>
+            </div>
+
+            <form id="account-form" class="contact-form" action="https://formsubmit.co/rejoradio@gmail.com" method="POST">
+              <input type="hidden" name="_subject" value="Nieuwe Edunovo accountaanvraag">
+              <input type="hidden" name="_template" value="table">
+              <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off">
+
+              <h3 class="form-section-title">1. Jouw gegevens</h3>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-name">Voor- en achternaam *</label>
+                  <input type="text" id="req-name" name="naam" class="form-control" placeholder="Bijv. Lisa de Vries" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="req-email">Zakelijk e-mailadres *</label>
+                  <input type="email" id="req-email" name="email" class="form-control" placeholder="naam@school.nl" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-phone">Telefoonnummer (optioneel)</label>
+                  <input type="tel" id="req-phone" name="telefoon" class="form-control" placeholder="06 12345678">
+                </div>
+
+                <div class="form-group">
+                  <label for="req-role">Ik ben een *</label>
+                  <select id="req-role" name="rol" class="form-control" required>
+                    <option value="">Kies je rol</option>
+                    <option value="Docent">Docent</option>
+                    <option value="SLB'er / Mentor">SLB'er / Mentor</option>
+                    <option value="Teamleider / Coördinator">Teamleider / Coördinator</option>
+                    <option value="Student">Student</option>
+                    <option value="Onderwijsondersteuner">Onderwijsondersteuner</option>
+                  </select>
+                </div>
+              </div>
+
+              <h3 class="form-section-title">2. School, team &amp; locatie</h3>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-school">School of organisatie *</label>
+                  <input type="text" id="req-school" name="school" class="form-control" placeholder="Bijv. Noorderpoort of Firda College" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="req-team">Team / opleiding *</label>
+                  <input type="text" id="req-team" name="team" class="form-control" placeholder="Bijv. Team Welzijn of Ondernemerschap" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="req-location">Locatie / vestiging *</label>
+                  <input type="text" id="req-location" name="locatie" class="form-control" placeholder="Bijv. Groningen of Leeuwarden" required>
+                </div>
+
+                <div class="form-group">
+                  <label for="req-team-status">Gebruikt jouw team Edunovo al? *</label>
+                  <select id="req-team-status" name="team_status" class="form-control" required>
+                    <option value="">Maak een keuze</option>
+                    <option value="Bestaand team (collega's gebruiken Edunovo al)">Ja, aansluiten bij bestaand team</option>
+                    <option value="Nieuw team aanmaken">Nee, nieuw team aanmaken</option>
+                    <option value="Weet ik niet">Weet ik niet</option>
+                  </select>
+                </div>
+              </div>
+
+              <h3 class="form-section-title">3. Toelichting</h3>
+
+              <div class="form-group">
+                <label for="req-scale">Voor hoeveel gebruikers? (optioneel)</label>
+                <select id="req-scale" name="omvang" class="form-control">
+                  <option value="Alleen voor mijzelf">Alleen voor mijzelf</option>
+                  <option value="1 - 30 studenten">1 - 30 studenten (1 klas)</option>
+                  <option value="30 - 100 studenten">30 - 100 studenten (meerdere klassen)</option>
+                  <option value="100+ studenten / heel team">100+ studenten / heel onderwijsteam</option>
+                </select>
+              </div>
+
+              <div id="role-access-hint" class="form-feedback" role="note" hidden></div>
+
+              <div class="form-group">
+                <label for="req-notes">Toelichting of specifieke wensen (optioneel)</label>
+                <textarea id="req-notes" name="toelichting" class="form-control" placeholder="Bijvoorbeeld vanaf wanneer je wilt starten of welke collega's ook toegang nodig hebben..."></textarea>
+              </div>
+
+              <label class="form-check">
+                <input type="checkbox" id="req-agree" required>
+                <span>Ik ga ermee akkoord dat Edunovo deze gegevens gebruikt om mijn account aan te maken en de handleiding met inloggegevens per e-mail toe te sturen.</span>
+              </label>
+
+              <div class="card-actions">
+                <button type="submit" class="btn btn-primary">Account aanvragen</button>
+              </div>
+
+              <div id="account-feedback" class="form-feedback" role="status" hidden></div>
+            </form>
+          </div>
+
+          <aside class="card card-subtle">
+            <div>
+              <h3>Zo werkt het aanvragen</h3>
+              <p>Na je aanvraag zorgen we dat je direct goed kunt starten:</p>
+              <ol class="process-steps">
+                <li>
+                  <strong>Aanvraag invullen</strong>
+                  Geef aan of je docent of student bent en voor welke school of opleiding je toegang wilt.
+                </li>
+                <li>
+                  <strong>Omgeving klaarzetten</strong>
+                  Docenten krijgen toegang tot het docentenportaal (Jaarplanner &amp; SkillTrack); studenten krijgen toegang tot SkillTrack.
+                </li>
+                <li>
+                  <strong>Handleiding &amp; inloggegevens per mail</strong>
+                  Je ontvangt je inloggegevens en een beknopte handleiding, zodat je meteen aan de slag kunt.
+                </li>
+              </ol>
+            </div>
+
+            <div>
+              <p>Heb je al een account? Dan kun je direct inloggen via het docentenportaal.</p>
+            </div>
+            <div class="card-actions">
+              <a href="./dashboard/" class="btn btn-secondary btn-sm">Direct inloggen</a>
+              <a href="./contact.html" class="btn btn-secondary btn-sm">Eerst een vraag stellen</a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>&copy; 2026 Edunovo — Tools en leermiddelen voor docenten</span>
+      <div class="footer-links">
+        <a href="./index.html">Home</a>
+        <a href="./dashboard/">Docentenportaal</a>
+        <a href="./dashboard/jaarplanner.html">Jaarplanner</a>
+        <a href="./skilltrack/">SkillTrack</a>
+        <a href="./account-aanvragen.html">Account aanvragen</a>
+        <a href="./contact.html">Contact</a>
+        <button type="button" id="cookie-settings-btn" class="footer-cookie-btn">Cookievoorkeuren</button>
+      </div>
+    </div>
+  </footer>
+
+  <aside id="cookie-banner" class="cookie-banner" role="dialog" aria-labelledby="cookie-title" aria-describedby="cookie-desc" hidden>
+    <div class="cookie-banner-card">
+      <div class="cookie-banner-text">
+        <strong id="cookie-title">Cookies op Edunovo</strong>
+        <p id="cookie-desc">
+          We gebruiken functionele cookies om je voorkeur te onthouden en het portaal goed te laten werken.
+          Met jouw toestemming kunnen we ook het gebruik van de website verbeteren.
+        </p>
+      </div>
+      <div class="cookie-banner-actions">
+        <button type="button" id="cookie-essential-btn" class="btn btn-secondary btn-sm">Alleen noodzakelijk</button>
+        <button type="button" id="cookie-accept-btn" class="btn btn-primary btn-sm">Cookies accepteren</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'edunovo_cookie_consent';
+      const banner = document.getElementById('cookie-banner');
+      const acceptBtn = document.getElementById('cookie-accept-btn');
+      const essentialBtn = document.getElementById('cookie-essential-btn');
+      const settingsBtn = document.getElementById('cookie-settings-btn');
+
+      if (banner && acceptBtn && essentialBtn) {
+        function getSavedConsent() {
+          try {
+            return localStorage.getItem(STORAGE_KEY);
+          } catch (err) {
+            return null;
+          }
+        }
+
+        function saveConsent(value) {
+          try {
+            localStorage.setItem(STORAGE_KEY, value);
+          } catch (err) {
+            // Negeer opslagfouten in strikte privacy-modus
+          }
+          banner.hidden = true;
+        }
+
+        if (!getSavedConsent()) {
+          banner.hidden = false;
+        }
+
+        acceptBtn.addEventListener('click', function () {
+          saveConsent('accepted');
+        });
+
+        essentialBtn.addEventListener('click', function () {
+          saveConsent('essential');
+        });
+
+        if (settingsBtn) {
+          settingsBtn.addEventListener('click', function () {
+            banner.hidden = false;
+          });
+        }
+      }
+
+      // Toon direct welk toegangsniveau bij de gekozen rol hoort
+      const roleSelect = document.getElementById('req-role');
+      const roleHint = document.getElementById('role-access-hint');
+
+      function getAccessLevel(role) {
+        if (role === 'Student') {
+          return 'Alleen SkillTrack (studentenomgeving)';
+        }
+        return 'Docentenportaal (inclusief Jaarplanner en SkillTrack)';
+      }
+
+      if (roleSelect && roleHint) {
+        roleSelect.addEventListener('change', function () {
+          if (!roleSelect.value) {
+            roleHint.hidden = true;
+            return;
+          }
+          roleHint.textContent = roleSelect.value === 'Student'
+            ? 'Als student krijg je toegang tot SkillTrack.'
+            : 'Als ' + roleSelect.value.toLowerCase() + ' krijg je toegang tot het Docentenportaal (inclusief Jaarplanner en SkillTrack).';
+          roleHint.hidden = false;
+        });
+      }
+
+      const accountForm = document.getElementById('account-form');
+      const feedback = document.getElementById('account-feedback');
+
+      if (accountForm && feedback) {
+        accountForm.addEventListener('submit', async function (event) {
+          event.preventDefault();
+
+          const submitBtn = accountForm.querySelector('button[type="submit"]');
+          const name = (document.getElementById('req-name')?.value || '').trim();
+          const email = (document.getElementById('req-email')?.value || '').trim();
+          const phone = (document.getElementById('req-phone')?.value || '').trim();
+          const role = document.getElementById('req-role')?.value || '';
+          const school = (document.getElementById('req-school')?.value || '').trim();
+          const team = (document.getElementById('req-team')?.value || '').trim();
+          const location = (document.getElementById('req-location')?.value || '').trim();
+          const teamStatus = document.getElementById('req-team-status')?.value || '';
+          const scale = document.getElementById('req-scale')?.value || '';
+          const notes = (document.getElementById('req-notes')?.value || '').trim();
+          const accessLevel = getAccessLevel(role);
+
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Aanvraag versturen...';
+          }
+
+          feedback.hidden = true;
+
+          try {
+            const response = await fetch('https://formsubmit.co/ajax/rejoradio@gmail.com', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+              },
+              body: JSON.stringify({
+                naam: name,
+                email: email,
+                telefoon: phone || '-',
+                rol: role,
+                toegangsniveau: accessLevel,
+                school: school,
+                team: team,
+                locatie: location,
+                team_status: teamStatus,
+                omvang: scale,
+                toelichting: notes || '-',
+                _subject: 'Edunovo accountaanvraag (' + role + '): ' + school + ' - ' + team,
+                _replyto: email
+              })
+            });
+
+            if (!response.ok) {
+              throw new Error('Verzenden mislukt');
+            }
+
+            feedback.textContent =
+              'Bedankt ' + name + '! Je accountaanvraag is ontvangen. We sturen je zo snel mogelijk de handleiding en inloggegevens per e-mail.';
+            feedback.hidden = false;
+            accountForm.reset();
+            if (roleHint) roleHint.hidden = true;
+          } catch (err) {
+            feedback.textContent =
+              'Versturen lukte even niet. Controleer je internetverbinding en probeer het opnieuw.';
+            feedback.hidden = false;
+          } finally {
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = 'Account aanvragen';
+            }
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
