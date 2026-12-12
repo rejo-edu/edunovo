@@ -470,10 +470,112 @@ textarea.form-control {
   margin-bottom: 0.15rem;
 }
 
+/* Uitgebreide tool-uitleg & screenshots */
+.showcase-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tool-showcase {
+  background-color: var(--color-bg-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.tool-showcase-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.tool-showcase-header h3 {
+  margin: 0 0 0.5rem;
+  color: var(--color-primary-dark);
+  font-size: 1.35rem;
+}
+
+.tool-showcase-text {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.98rem;
+  max-width: 78ch;
+}
+
+.screenshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.screenshot-grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.screenshot-card {
+  margin: 0;
+  background-color: var(--color-bg-subtle);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.screenshot-placeholder {
+  aspect-ratio: 16 / 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 1.5rem;
+  color: var(--color-text-muted);
+  background: linear-gradient(180deg, var(--color-bg-subtle) 0%, #eaeae4 100%);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.screenshot-placeholder strong {
+  color: var(--color-primary-dark);
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  margin-bottom: 0.35rem;
+}
+
+.screenshot-placeholder span {
+  font-size: 0.85rem;
+}
+
+.screenshot-card img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.screenshot-caption {
+  padding: 0.85rem 1rem;
+  font-size: 0.875rem;
+  color: var(--color-primary-dark);
+  font-weight: 500;
+  background-color: var(--color-bg-card);
+}
+
 /* Mobiele aanpassingen */
 @media (max-width: 780px) {
-  .contact-grid {
+  .contact-grid,
+  .screenshot-grid {
     grid-template-columns: 1fr;
+  }
+
+  .tool-showcase {
+    padding: 1.35rem;
   }
 }
 
